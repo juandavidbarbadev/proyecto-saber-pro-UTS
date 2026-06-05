@@ -1,0 +1,27 @@
+.mvn/
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# IDE
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uploads locales
+uploads/
+
+# Logs
+*.log
+logs/
+
+# Env local
+.env

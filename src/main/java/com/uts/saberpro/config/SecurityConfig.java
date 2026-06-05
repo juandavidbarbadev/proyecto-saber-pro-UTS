@@ -25,14 +25,12 @@ public class SecurityConfig {
         this.usuarioRepository = usuarioRepository;
     }
 
-    // ── Contraseñas en texto plano (sin BCrypt) ───────────────
     @Bean
     @SuppressWarnings("deprecation")
     public PasswordEncoder passwordEncoder() {
         return NoOpPasswordEncoder.getInstance();
     }
 
-    // ── Cargar usuario desde BD por username ──────────────────
     @Bean
     public UserDetailsService userDetailsService() {
         return username -> {
@@ -48,7 +46,6 @@ public class SecurityConfig {
         };
     }
 
-    // ── Redirigir al dashboard correcto según el rol ──────────
     @Bean
     public AuthenticationSuccessHandler successHandler() {
         return (request, response, authentication) -> {
@@ -64,13 +61,12 @@ public class SecurityConfig {
         };
     }
 
-    // ── Filtros de seguridad y autorización ───────────────────
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/css/**", "/js/**", "/img/**", "/favicon.ico").permitAll()
-                .requestMatchers("/login").permitAll()
+                .requestMatchers("/login", "/usuarios").permitAll()  // /usuarios es público
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/coordinador/**").hasRole("COORDINADOR")
                 .requestMatchers("/docente/**").hasRole("DOCENTE")

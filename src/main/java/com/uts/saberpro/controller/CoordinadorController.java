@@ -41,9 +41,9 @@ public class CoordinadorController {
     @Transactional
     public String dashboard(Model model, Authentication auth) {
         addUsuario(model, auth);
-        long total    = estudianteRepo.count();
-        long conRes   = resultadoRepo.count();
-        long sinRes   = total - conRes;
+        long total  = estudianteRepo.count();
+        long conRes = resultadoRepo.count();
+        long sinRes = total - conRes;
         model.addAttribute("totalEstudiantes", total);
         model.addAttribute("aprobados",        estudianteRepo.countByAprobadoSaberProTrue());
         model.addAttribute("totalResultados",  conRes);
@@ -71,8 +71,30 @@ public class CoordinadorController {
                                     RedirectAttributes ra) {
         if (facultadId != null)
             facultadRepo.findById(facultadId).ifPresent(estudiante::setFacultad);
-        estudianteRepo.save(estudiante);
-        ra.addFlashAttribute("mensaje", "Estudiante guardado correctamente.");
+
+        boolean esNuevo = (estudiante.getId() == null);
+        Estudiante guardado = estudianteRepo.save(estudiante);
+
+        // FIX: Al crear un estudiante nuevo, crear automáticamente su usuario de login.
+        // Usuario  = su email
+        // Password = su número de documento (igual que los del seed)
+        if (esNuevo && guardado.getEmail() != null && !guardado.getEmail().isBlank()) {
+            boolean yaExiste = usuarioRepo.findByUsername(guardado.getEmail()).isPresent();
+            if (!yaExiste) {
+                Usuario nuevoUsuario = new Usuario();
+                nuevoUsuario.setUsername(guardado.getEmail());
+                nuevoUsuario.setPassword(guardado.getNumeroDocumento());
+                nuevoUsuario.setRol("ESTUDIANTE");
+                nuevoUsuario.setActivo(true);
+                nuevoUsuario.setReferenciaId(guardado.getId());
+                usuarioRepo.save(nuevoUsuario);
+            }
+        }
+
+        ra.addFlashAttribute("mensaje",
+            esNuevo
+                ? "Estudiante creado. Usuario: " + guardado.getEmail() + " / Contraseña: " + guardado.getNumeroDocumento()
+                : "Estudiante actualizado correctamente.");
         return "redirect:/coordinador/estudiantes";
     }
 
@@ -89,6 +111,13 @@ public class CoordinadorController {
     @GetMapping("/estudiantes/eliminar/{id}")
     @Transactional
     public String eliminarEstudiante(@PathVariable Long id, RedirectAttributes ra) {
+        // También eliminar el usuario de login asociado
+        estudianteRepo.findById(id).ifPresent(e -> {
+            if (e.getEmail() != null) {
+                usuarioRepo.findByUsername(e.getEmail())
+                    .ifPresent(usuarioRepo::delete);
+            }
+        });
         estudianteRepo.deleteById(id);
         ra.addFlashAttribute("mensaje", "Estudiante eliminado.");
         return "redirect:/coordinador/estudiantes";
@@ -117,7 +146,7 @@ public class CoordinadorController {
     }
 
     // ══════════════════════════════════════════════════════════
-    //  INFORME GENERAL
+    //  INFORMES
     // ══════════════════════════════════════════════════════════
     @GetMapping("/informes")
     @Transactional
@@ -130,16 +159,14 @@ public class CoordinadorController {
         return "coordinador/informes";
     }
 
-    // ── Informe Detallado por Programa ────────────────────────
     @GetMapping("/informes/detallado")
     @Transactional
     public String informeDetallado(
             @RequestParam(name = "facultadId", required = false) Long facultadId,
             Model model, Authentication auth) {
         addUsuario(model, auth);
-        model.addAttribute("facultades", facultadRepo.findAll());
+        model.addAttribute("facultades",          facultadRepo.findAll());
         model.addAttribute("facultadSeleccionada", facultadId);
-
         List<ResultadoSaberPro> resultados = facultadId != null
             ? resultadoRepo.findByEstudianteFacultadId(facultadId)
             : resultadoRepo.findAll();
@@ -147,7 +174,6 @@ public class CoordinadorController {
         return "coordinador/informe-detallado";
     }
 
-    // ── Informe por Cédula (único) ────────────────────────────
     @GetMapping("/informes/unico")
     @Transactional
     public String informeUnico(
@@ -163,19 +189,14 @@ public class CoordinadorController {
         return "coordinador/informe-unico";
     }
 
-    // ── Informe de Beneficios ─────────────────────────────────
     @GetMapping("/informes/beneficios")
     @Transactional
     public String informeBeneficios(Model model, Authentication auth) {
         addUsuario(model, auth);
-        // Solo estudiantes con puntaje >= 160 (nivel 3 o 4) tienen beneficios
-        List<ResultadoSaberPro> todos = resultadoRepo.findAll();
-        List<ResultadoSaberPro> conBeneficio = todos.stream()
+        List<ResultadoSaberPro> conBeneficio = resultadoRepo.findAll().stream()
             .filter(r -> {
-                try {
-                    int p = Integer.parseInt(r.getPuntajeTotal());
-                    return p >= 160;
-                } catch (Exception e) { return false; }
+                try { return Integer.parseInt(r.getPuntajeTotal()) >= 160; }
+                catch (Exception e) { return false; }
             })
             .collect(Collectors.toList());
         model.addAttribute("resultados", conBeneficio);

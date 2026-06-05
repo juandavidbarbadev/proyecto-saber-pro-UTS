@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Usuarios del Sistema — Saber Pro UTS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <style>
+    body { background: var(--bg-base, #f4f6fa); }
+    .usuarios-page { min-height: 100vh; padding: 32px 16px; }
+    .usuarios-container { max-width: 900px; margin: 0 auto; }
+    .page-header { text-align: center; margin-bottom: 32px; }
+    .page-header .logo { font-size: 28px; font-weight: 800; color: var(--uts-primary, #1a3a5c); letter-spacing: -1px; }
+    .page-header h1 { font-size: 20px; font-weight: 700; margin: 8px 0 4px; color: var(--text-primary, #1a202c); }
+    .page-header p  { font-size: 13px; color: var(--text-muted, #718096); }
+
+    .role-section { margin-bottom: 24px; }
+    .role-title {
+      font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+      padding: 6px 12px; border-radius: 6px; display: inline-block; margin-bottom: 10px;
+    }
+    .role-admin    { background: #fee2e2; color: #991b1b; }
+    .role-coord    { background: #dbeafe; color: #1e40af; }
+    .role-docente  { background: #d1fae5; color: #065f46; }
+    .role-student  { background: #ede9fe; color: #5b21b6; }
+
+    .users-table { width: 100%; border-collapse: collapse; background: white;
+                   border-radius: 10px; overflow: hidden;
+                   box-shadow: 0 1px 4px rgba(0,0,0,0.08); margin-bottom: 4px; }
+    .users-table th { background: var(--uts-primary, #1a3a5c); color: white;
+                      padding: 10px 14px; font-size: 11px; font-weight: 600;
+                      text-align: left; letter-spacing: 0.3px; }
+    .users-table td { padding: 9px 14px; font-size: 13px;
+                      border-bottom: 1px solid #f0f0f0; }
+    .users-table tr:last-child td { border-bottom: none; }
+    .users-table tr:hover td { background: #f8faff; }
+
+    .copy-btn {
+      background: none; border: 1px solid #ddd; border-radius: 4px;
+      padding: 2px 8px; font-size: 11px; cursor: pointer; color: #666;
+      transition: all .15s;
+    }
+    .copy-btn:hover { background: var(--uts-primary, #1a3a5c); color: white; border-color: transparent; }
+
+    .pass-cell { font-family: monospace; font-size: 12px;
+                 background: #f8f9fa; padding: 2px 8px; border-radius: 4px;
+                 display: inline-block; }
+
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; color: var(--uts-primary, #1a3a5c);
+      text-decoration: none; margin-bottom: 24px;
+      padding: 8px 14px; border: 1px solid #dde3ed; border-radius: 8px;
+      background: white; transition: all .15s;
+    }
+    .back-link:hover { background: var(--uts-primary, #1a3a5c); color: white; }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: #1a3a5c; color: white; padding: 10px 18px;
+      border-radius: 8px; font-size: 13px; display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 999;
+    }
+    .count-badge {
+      font-size: 11px; color: #888; margin-left: 8px; font-weight: 400;
+    }
+  </style>
+</head>
+<body>
+<div class="usuarios-page">
+  <div class="usuarios-container">
+
+    <a href="/login" class="back-link">
+      ← Volver al Login
+    </a>
+
+    <div class="page-header">
+      <div class="logo">UTS</div>
+      <h1>Usuarios del Sistema</h1>
+      <p>Lista completa de credenciales de acceso — Saber Pro UTS 2026</p>
+    </div>
+
+    <!-- ADMINISTRADOR -->
+    <div class="role-section">
+      <div class="role-title role-admin">Administrador</div>
+      <table class="users-table">
+        <thead><tr>
+          <th>Nombre</th><th>Usuario (Email)</th><th>Contraseña</th><th></th>
+        </tr></thead>
+        <tbody>
+          <tr th:each="u : ${admins}">
+            <td th:text="'Admin Sistema'">Admin Sistema</td>
+            <td th:text="${u.username}"></td>
+            <td><span class="pass-cell" th:text="${u.password}"></span></td>
+            <td>
+              <button class="copy-btn"
+                      th:attr="data-user=${u.username}, data-pass=${u.password}"
+                      onclick="copiarCredenciales(this)">Copiar</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- COORDINADOR -->
+    <div class="role-section">
+      <div class="role-title role-coord">Coordinador</div>
+      <table class="users-table">
+        <thead><tr>
+          <th>Nombre</th><th>Usuario (Email)</th><th>Contraseña</th><th></th>
+        </tr></thead>
+        <tbody>
+          <tr th:each="u : ${coordinadores}">
+            <td>Coordinador</td>
+            <td th:text="${u.username}"></td>
+            <td><span class="pass-cell" th:text="${u.password}"></span></td>
+            <td>
+              <button class="copy-btn"
+                      th:attr="data-user=${u.username}, data-pass=${u.password}"
+                      onclick="copiarCredenciales(this)">Copiar</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- DOCENTES -->
+    <div class="role-section">
+      <div class="role-title role-docente">Docentes</div>
+      <table class="users-table">
+        <thead><tr>
+          <th>Usuario (Email)</th><th>Contraseña</th><th></th>
+        </tr></thead>
+        <tbody>
+          <tr th:each="u : ${docentes}">
+            <td th:text="${u.username}"></td>
+            <td><span class="pass-cell" th:text="${u.password}"></span></td>
+            <td>
+              <button class="copy-btn"
+                      th:attr="data-user=${u.username}, data-pass=${u.password}"
+                      onclick="copiarCredenciales(this)">Copiar</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ESTUDIANTES -->
+    <div class="role-section">
+      <div class="role-title role-student">
+        Estudiantes
+        <span class="count-badge" th:text="'(' + ${#lists.size(estudiantes)} + ' usuarios)'"></span>
+      </div>
+      <table class="users-table">
+        <thead><tr>
+          <th>Nombre</th><th>Usuario (Email)</th><th>Contraseña (= Documento)</th><th></th>
+        </tr></thead>
+        <tbody>
+          <tr th:each="u : ${estudiantes}">
+            <td style="font-size:12px;"
+                th:text="${u.referenciaId != null ? nombresEstudiantes[u.referenciaId] ?: '—' : '—'}"></td>
+            <td style="font-size:12px;" th:text="${u.username}"></td>
+            <td><span class="pass-cell" th:text="${u.password}"></span></td>
+            <td>
+              <button class="copy-btn"
+                      th:attr="data-user=${u.username}, data-pass=${u.password}"
+                      onclick="copiarCredenciales(this)">Copiar</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast">✓ Credenciales copiadas</div>
+
+<script>
+function copiarCredenciales(btn) {
+  const user = btn.getAttribute('data-user');
+  const pass = btn.getAttribute('data-pass');
+  const text = user + '\n' + pass;
+  navigator.clipboard.writeText(text).then(() => {
+    const toast = document.getElementById('toast');
+    toast.style.display = 'block';
+    setTimeout(() => toast.style.display = 'none', 2000);
+  });
+}
+</script>
+</body>
+</html>
