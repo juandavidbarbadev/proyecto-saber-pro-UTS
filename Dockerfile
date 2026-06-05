@@ -2,21 +2,19 @@
 FROM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /app
 
-COPY pom.xml .
-COPY mvnw .
-COPY .mvn .mvn
+# Instalar Maven directamente en la imagen
+RUN apk add --no-cache maven
 
-RUN chmod +x mvnw && \
-    ./mvnw dependency:go-offline -B -q || true
+COPY pom.xml .
+RUN mvn dependency:go-offline -B -q || true
 
 COPY src ./src
-RUN ./mvnw package -DskipTests -B -q
+RUN mvn package -DskipTests -B -q
 
 # ── Etapa 2: imagen final ligera ──────────────────────────────
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
-# Crear directorio de uploads ANTES de cambiar usuario
 RUN mkdir -p uploads/comprobantes && \
     addgroup -S spring && adduser -S spring -G spring && \
     chown -R spring:spring /app
