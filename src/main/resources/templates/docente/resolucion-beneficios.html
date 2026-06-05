@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Resolución de Beneficios — Docente | Saber Pro UTS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <style>
+    .resolucion-header { background:#1a3a5c; color:white; padding:32px 28px; border-radius:12px 12px 0 0; text-align:center; }
+    .resolucion-header .inst { font-size:12px; opacity:.7; letter-spacing:.5px; text-transform:uppercase; margin-bottom:6px; }
+    .resolucion-header .titulo-res { font-size:22px; font-weight:700; margin-bottom:4px; }
+    .resolucion-header .subtitulo-res { font-size:13px; opacity:.8; }
+    .articulo { border-left:3px solid #1a3a5c; padding:12px 16px; margin-bottom:12px; background:#f8f9fb; border-radius:0 8px 8px 0; }
+    .articulo-num { font-size:11px; font-weight:700; color:#1a3a5c; text-transform:uppercase; margin-bottom:4px; }
+    .articulo-texto { font-size:13px; line-height:1.6; }
+    .firma-bloque { margin-top:48px; display:flex; justify-content:space-between; font-size:12px; color:var(--text-secondary); }
+    .firma-linea { border-top:1px solid #ccc; width:220px; padding-top:6px; margin-top:40px; }
+    @media print {
+      .sidebar, .topbar, .btn, .btn-outline, .btn-primary { display:none !important; }
+      .main-content { margin:0 !important; }
+      .app-layout { display:block !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">UTS</div>
+      <div class="sidebar-brand"><strong>Saber Pro</strong><span>Sistema de Gestión</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      <a href="/docente/dashboard"   class="nav-item">Dashboard</a>
+      <div class="nav-section-label">Consultas</div>
+      <a href="/docente/consultas"   class="nav-item">Consultar Resultados</a>
+      <div class="nav-section-label">Informes</div>
+      <a href="/docente/informes"    class="nav-item">Informe General</a>
+      <a href="/docente/beneficios"  class="nav-item">Informe de Beneficios</a>
+      <a href="/docente/resolucion"  class="nav-item active">Resolución de Beneficios</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <div class="user-avatar" th:text="${#strings.substring(usuario.username,0,2).toUpperCase()}">DO</div>
+        <div class="user-info">
+          <div class="user-name" th:text="${usuario.username}">docente</div>
+          <div class="user-role">Docente</div>
+        </div>
+      </div>
+      <a href="/logout" class="btn-logout">Cerrar Sesión</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Resolución de Beneficios</div>
+        <div class="topbar-subtitle">Documento oficial de exoneración Saber Pro</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <a href="/docente/beneficios" class="btn btn-outline" style="font-size:12px;">← Informe de Beneficios</a>
+        <button onclick="window.print()" class="btn btn-primary" style="font-size:12px;">🖨 Imprimir Resolución</button>
+      </div>
+    </div>
+    <div class="page-content">
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="resolucion-header">
+          <div class="inst">Universidad de Tecnología y Ciencias — UTS</div>
+          <div class="titulo-res">RESOLUCIÓN DE BENEFICIOS ACADÉMICOS</div>
+          <div class="subtitulo-res"
+               th:text="${docente != null and docente.facultad != null}
+                 ? 'Facultad: ' + ${docente.facultad.nombre}
+                 : 'Resolución General — Todas las Facultades'">Resolución General</div>
+          <div style="margin-top:10px;font-size:12px;opacity:.7;">
+            Exámenes Saber Pro — Tecnología e Ingeniería
+          </div>
+        </div>
+
+        <div style="padding:24px 28px;">
+
+          <div class="articulo">
+            <div class="articulo-num">Artículo 1 — Objeto</div>
+            <div class="articulo-texto">
+              La presente resolución tiene por objeto reconocer los beneficios académicos
+              a los estudiantes que obtuvieron resultados sobresalientes en los Exámenes
+              de Estado de Calidad de la Educación Superior — Saber Pro, conforme a lo
+              establecido en el reglamento institucional de la UTS.
+            </div>
+          </div>
+
+          <div class="articulo">
+            <div class="articulo-num">Artículo 2 — Criterios de Beneficio</div>
+            <div class="articulo-texto">
+              Se otorga <strong>exoneración del Trabajo de Grado con nota 4.5</strong>
+              a estudiantes con puntaje global ≥ 160 (Nivel 3 o superior).<br/>
+              Se otorga <strong>exoneración con nota 5.0 más Beca del 100% de derechos de grado</strong>
+              a estudiantes con puntaje global ≥ 241 (Nivel 4).
+            </div>
+          </div>
+
+          <div class="articulo" style="margin-bottom:24px;">
+            <div class="articulo-num">Artículo 3 — Beneficiarios</div>
+            <div class="articulo-texto">
+              Los siguientes estudiantes han sido identificados como beneficiarios según
+              los resultados registrados en el sistema:
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Documento</th>
+                  <th>Nombre Completo</th>
+                  <th>Programa</th>
+                  <th>Puntaje</th>
+                  <th>Nivel</th>
+                  <th>Beneficio Otorgado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="r, stat : ${resultados}">
+                  <td th:text="${stat.count}" style="color:var(--text-muted);font-size:12px;"></td>
+                  <td style="font-size:12px;" th:text="${r.estudiante.numeroDocumento}"></td>
+                  <td style="font-weight:500;" th:text="${r.estudiante.nombreCompleto}"></td>
+                  <td style="font-size:12px;" th:text="${r.estudiante.facultad != null ? r.estudiante.facultad.nombre : '—'}"></td>
+                  <td style="font-weight:700;color:#1a3a5c;text-align:center;" th:text="${r.puntajeTotal}"></td>
+                  <td style="text-align:center;">
+                    <span class="badge"
+                      th:classappend="${r.nivelSaberPro == '4'} ? 'badge-success' : 'badge-info'"
+                      th:text="'Nivel ' + ${r.nivelSaberPro}"></span>
+                  </td>
+                  <td>
+                    <span th:if="${T(Integer).parseInt(r.puntajeTotal) >= 241}"
+                          style="color:#2d6a2d;font-size:12px;font-weight:500;">
+                      Exoneración nota 5.0 + Beca 100% derechos de grado
+                    </span>
+                    <span th:if="${T(Integer).parseInt(r.puntajeTotal) >= 160 and T(Integer).parseInt(r.puntajeTotal) < 241}"
+                          style="color:#1a3a5c;font-size:12px;font-weight:500;">
+                      Exonerado de Trabajo de Grado (nota 4.5)
+                    </span>
+                  </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(resultados)}">
+                  <td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">
+                    No hay estudiantes con beneficios registrados.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="firma-bloque">
+            <div>
+              <div class="firma-linea">Firma del Docente</div>
+              <div th:text="${docente != null ? docente.nombreCompleto : ''}"></div>
+            </div>
+            <div style="text-align:right;">
+              <div class="firma-linea">Visto Bueno — Coordinación Académica</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+</body>
+</html>

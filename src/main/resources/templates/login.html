@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Iniciar Sesión — Saber Pro UTS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="login-page">
+
+  <!-- Panel izquierdo institucional -->
+  <div class="login-brand-panel">
+    <div class="login-brand-logo">UTS</div>
+    <div class="login-brand-title">Saber Pro UTS</div>
+    <p class="login-brand-sub">
+      Sistema de Gestión y Seguimiento de Exámenes Saber Pro — Unidades Tecnológicas de Santander
+    </p>
+    <div class="login-brand-badges">
+      <span class="login-brand-badge">Administrador</span>
+      <span class="login-brand-badge">Coordinador</span>
+      <span class="login-brand-badge">Docente</span>
+      <span class="login-brand-badge">Estudiante</span>
+    </div>
+    <div style="margin-top:40px; padding-top:28px; border-top:1px solid rgba(255,255,255,0.1); width:100%; text-align:center; position:relative; z-index:1;">
+      <p style="font-size:11px; color:rgba(255,255,255,0.35); letter-spacing:0.4px;">
+        © 2026 Unidades Tecnológicas de Santander<br/>Bucaramanga, Colombia
+      </p>
+    </div>
+  </div>
+
+  <!-- Panel derecho - formulario -->
+  <div class="login-form-panel">
+    <div class="login-card">
+
+      <div style="margin-bottom:28px;">
+        <h1 class="login-title">Bienvenido</h1>
+        <p class="login-subtitle">Ingresa tus credenciales para continuar al sistema</p>
+      </div>
+
+      <!-- Alerta de error -->
+      <div class="alert alert-danger" th:if="${error}" style="margin-bottom:20px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+        </svg>
+        <span th:text="${error}">Error de autenticación</span>
+      </div>
+
+      <!-- Botón acceso rápido -->
+      <button type="button" class="quick-access-btn" onclick="toggleQuickAccess()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+        </svg>
+        Ver usuarios de prueba
+        <svg id="qa-chevron" xmlns="http://www.w3.org/2000/svg" width="13" height="13" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" style="margin-left:auto; transition:transform 0.2s;">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+        </svg>
+      </button>
+
+      <!-- Panel de usuarios de prueba -->
+      <div class="quick-access-panel" id="quick-access-panel">
+        <div class="quick-access-label">Selecciona un usuario para autocompletar</div>
+        <div class="qa-user-grid">
+
+          <div class="qa-user-card" onclick="fillLogin('admin@saberpro.edu.co','admin123')">
+            <span class="qa-role-tag qa-role-admin">Administrador</span>
+            <div class="qa-user-name">Admin Sistema</div>
+            <div class="qa-user-pass">admin@saberpro.edu.co</div>
+            <div class="qa-user-pass" style="margin-top:2px;">🔑 admin123</div>
+          </div>
+
+          <div class="qa-user-card" onclick="fillLogin('coordinador@saberpro.edu.co','coord2024')">
+            <span class="qa-role-tag qa-role-coord">Coordinador</span>
+            <div class="qa-user-name">Coordinador</div>
+            <div class="qa-user-pass">coordinador@saberpro.edu.co</div>
+            <div class="qa-user-pass" style="margin-top:2px;">🔑 coord2024</div>
+          </div>
+
+          <div class="qa-user-card" onclick="fillLogin('docente1@saberpro.edu.co','docente2024')">
+            <span class="qa-role-tag qa-role-docente">Docente</span>
+            <div class="qa-user-name">María F. Gómez</div>
+            <div class="qa-user-pass">docente1@saberpro.edu.co</div>
+            <div class="qa-user-pass" style="margin-top:2px;">🔑 docente2024</div>
+          </div>
+
+          <div class="qa-user-card" onclick="fillLogin('j.barbosa@correo.uts.edu.co','1030678901')">
+            <span class="qa-role-tag qa-role-student">Estudiante</span>
+            <div class="qa-user-name">Juan S. Barbosa</div>
+            <div class="qa-user-pass">j.barbosa@correo.uts.edu.co</div>
+            <div class="qa-user-pass" style="margin-top:2px;">🔑 1030678901</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Formulario de login -->
+      <form th:action="@{/login}" method="post">
+        <div class="form-group">
+          <label class="form-label" for="username">Usuario o Correo</label>
+          <input type="text" id="username" name="username"
+                 class="form-control" placeholder="correo@uts.edu.co"
+                 required autocomplete="username"/>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Contraseña</label>
+          <div style="position:relative;">
+            <input type="password" id="password" name="password"
+                   class="form-control" placeholder="••••••••"
+                   required autocomplete="current-password" style="padding-right:42px;"/>
+            <button type="button" onclick="togglePassword()" tabindex="-1"
+              style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-muted);padding:4px;">
+              <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div style="height:6px;"></div>
+        <button type="submit" class="btn btn-primary btn-lg">
+          Iniciar Sesión
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/>
+          </svg>
+        </button>
+      </form>
+
+      <div style="margin-top:24px; padding-top:18px; border-top:1px solid var(--border); text-align:center;">
+        <p style="font-size:11px; color:var(--text-muted);">
+          Sistema de Gestión Saber Pro · UTS 2026
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleQuickAccess() {
+    const panel = document.getElementById('quick-access-panel');
+    const chevron = document.getElementById('qa-chevron');
+    panel.classList.toggle('open');
+    chevron.style.transform = panel.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0deg)';
+  }
+
+  function fillLogin(user, pass) {
+    document.getElementById('username').value = user;
+    document.getElementById('password').value = pass;
+    // Cierra el panel después de seleccionar
+    const panel = document.getElementById('quick-access-panel');
+    const chevron = document.getElementById('qa-chevron');
+    panel.classList.remove('open');
+    chevron.style.transform = 'rotate(0deg)';
+    // Foco visual en el botón de submit
+    document.querySelector('button[type=submit]').focus();
+  }
+
+  function togglePassword() {
+    const input = document.getElementById('password');
+    input.type = input.type === 'password' ? 'text' : 'password';
+  }
+</script>
+</body>
+</html>

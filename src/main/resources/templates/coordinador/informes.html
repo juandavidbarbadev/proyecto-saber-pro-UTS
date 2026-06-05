@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Informe General — Coordinador | Saber Pro UTS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">UTS</div>
+      <div class="sidebar-brand"><strong>Saber Pro</strong><span>Sistema de Gestión</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      <a href="/coordinador/dashboard"      class="nav-item">Dashboard</a>
+      <div class="nav-section-label">Estudiantes</div>
+      <a href="/coordinador/estudiantes"    class="nav-item">Gestionar Estudiantes</a>
+      <div class="nav-section-label">Informes</div>
+      <a href="/coordinador/informes"       class="nav-item active">Informe General</a>
+      <a href="/coordinador/informes/unico" class="nav-item">Informe por Cédula</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <div class="user-avatar" th:text="${#strings.substring(usuario.username,0,2).toUpperCase()}">CO</div>
+        <div class="user-info">
+          <div class="user-name" th:text="${usuario.username}">coord</div>
+          <div class="user-role">Coordinador</div>
+        </div>
+      </div>
+      <a href="/logout" class="btn-logout">Cerrar Sesión</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div><div class="topbar-title">Informe General</div><div class="topbar-subtitle">Todos los resultados Saber Pro</div></div>
+      <button onclick="window.print()" class="btn btn-outline btn-sm">Imprimir</button>
+    </div>
+    <div class="page-content">
+
+      <!-- Resumen -->
+      <div class="stats-grid" style="margin-bottom:24px;">
+        <div class="stat-card">
+          <div class="stat-label">Total Estudiantes</div>
+          <div class="stat-value" th:text="${totalEstudiantes}">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Aprobados</div>
+          <div class="stat-value" th:text="${aprobados}">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Con Resultados</div>
+          <div class="stat-value" th:text="${#lists.size(resultados)}">0</div>
+        </div>
+      </div>
+
+      <!-- Tabla de resultados -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Resultados Saber Pro — Todos los Estudiantes</span>
+          <span class="badge badge-neutral" th:text="${#lists.size(resultados)} + ' registros'"></span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Registro</th>
+                <th>Estudiante</th>
+                <th>Facultad</th>
+                <th>Puntaje Total</th>
+                <th>Nivel</th>
+                <th>Inglés</th>
+                <th>Com. Escrita</th>
+                <th>Lect. Crítica</th>
+                <th>Raz. Cuant.</th>
+                <th>Comp. Ciu.</th>
+                <th>Form. Proy.</th>
+                <th>Pens. Cient.</th>
+                <th>Diseño SW</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="r : ${resultados}">
+                <td style="font-family:'Syne',sans-serif;font-size:11px;color:var(--text-muted)" th:text="${r.numeroRegistro ?: '—'}"></td>
+                <td>
+                  <div th:text="${r.estudiante.nombreCompleto}"></div>
+                  <div style="font-size:11px;color:var(--text-muted)" th:text="${r.estudiante.numeroDocumento}"></div>
+                </td>
+                <td style="font-size:12px" th:text="${r.estudiante.facultad != null ? r.estudiante.facultad.nombre : '—'}"></td>
+                <td>
+                  <span style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--uts-blue)"
+                        th:text="${r.puntajeTotal ?: '—'}"></span>
+                </td>
+                <td>
+                  <span class="badge"
+                        th:classappend="${r.nivelSaberPro == '4'} ? 'nivel-4' : (${r.nivelSaberPro == '3'} ? 'nivel-3' : (${r.nivelSaberPro == '2'} ? 'nivel-2' : 'nivel-1'))"
+                        th:text="'Nivel ' + ${r.nivelSaberPro ?: '—'}"></span>
+                </td>
+                <td>
+                  <span th:text="${r.ingles ?: '—'}"></span>
+                  <span class="badge badge-neutral" style="margin-left:4px" th:text="${r.nivelInglesClasificado ?: ''}"></span>
+                </td>
+                <td th:text="${r.comunicacionEscrita ?: '—'}"></td>
+                <td th:text="${r.lecturaCritica ?: '—'}"></td>
+                <td th:text="${r.razonamientoCuantitativo ?: '—'}"></td>
+                <td th:text="${r.competenciasCiudadanas ?: '—'}"></td>
+                <td th:text="${r.formulacionProyectosIngenieria ?: '—'}"></td>
+                <td th:text="${r.pensamientoCientificoMatematicas ?: '—'}"></td>
+                <td th:text="${r.disenoSoftware ?: '—'}"></td>
+                <td>
+                  <span class="badge badge-success" th:if="${r.estado == 'ACTIVO'}">Activo</span>
+                  <span class="badge badge-danger"  th:if="${r.estado == 'ANULADO'}">Anulado</span>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(resultados)}">
+                <td colspan="14"><div class="empty-state"><p>No hay resultados cargados</p></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+</body>
+</html>

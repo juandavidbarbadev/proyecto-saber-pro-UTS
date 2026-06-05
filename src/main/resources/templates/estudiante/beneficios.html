@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Beneficios Académicos | Saber Pro UTS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <style>
+    .beneficio-card { background:#3a6b47; border-radius:12px; padding:28px; text-align:center; color:white; }
+    .beneficio-titulo { font-size:20px; font-weight:700; margin:12px 0 6px; }
+    .beneficio-subtitulo { font-size:13px; opacity:.85; }
+    .beneficio-item { background:rgba(255,255,255,0.12); border-radius:8px; padding:14px 16px; margin-top:14px; text-align:left; }
+    .beneficio-item-label { font-size:11px; opacity:.7; margin-bottom:4px; }
+    .beneficio-item-val { font-size:18px; font-weight:700; }
+    .vigencia-bar { background:rgba(255,255,255,0.15); border-radius:8px; padding:10px 16px; margin-top:14px; font-size:13px; display:flex; align-items:center; gap:8px; }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">UTS</div>
+      <div class="sidebar-brand"><strong>Saber Pro</strong><span>Sistema de Gestión</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/estudiante/dashboard"  class="nav-item">Dashboard</a>
+      <a href="/estudiante/perfil"     class="nav-item">Datos Personales</a>
+      <a href="/estudiante/resultados" class="nav-item">Mis Resultados</a>
+      <a href="/estudiante/beneficios" class="nav-item active">Beneficios Académicos</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <div class="user-avatar"
+             th:if="${estudiante != null}"
+             th:text="${#strings.substring(estudiante.primerNombre,0,1) + #strings.substring(estudiante.primerApellido,0,1)}">ES</div>
+        <div class="user-info">
+          <div class="user-name" th:text="${estudiante != null ? estudiante.nombreCompleto : usuario.username}"></div>
+          <div class="user-role">Estudiante</div>
+        </div>
+      </div>
+      <a href="/logout" class="btn-logout">Cerrar Sesión</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div><div class="topbar-title">Beneficios Académicos</div></div>
+      <a href="/estudiante/dashboard" class="btn btn-outline" style="font-size:12px;">← Volver al inicio</a>
+    </div>
+    <div class="page-content">
+
+      <!-- CON RESULTADO -->
+      <div th:if="${ultimoResultado != null}">
+
+        <!--
+          FIX: Se eliminó T(Integer).parseInt() que Thymeleaf 3.1 bloquea por seguridad.
+          Ahora se usan los booleanos tieneBecaCompleta / tieneExoneracion / tieneDescuento
+          calculados en el controlador.
+        -->
+
+        <!-- TIENE BENEFICIO (Nivel 3 o 4) -->
+        <div th:if="${tieneExoneracion}">
+          <div class="beneficio-card">
+            <div style="font-size:36px;">🏆</div>
+            <div class="beneficio-titulo">¡FELICITACIONES!</div>
+            <div class="beneficio-subtitulo"
+                 th:text="${tieneBecaCompleta}
+                   ? 'Exoneración nota 5.0 + Beca 100% — Puntaje superior a 241'
+                   : 'Exonerado de trabajo de grado — Puntaje superior a 200'">
+            </div>
+
+            <div style="display:flex;gap:12px;margin-top:16px;">
+              <div class="beneficio-item" style="flex:1;">
+                <div class="beneficio-item-label">📋 Exoneración de Trabajo de Grado</div>
+                <div style="font-size:13px;opacity:.9;">¡Felicitaciones! Has sido exonerado del trabajo de grado.</div>
+                <div class="beneficio-item-val"
+                     th:text="${tieneBecaCompleta} ? '5.0/5.0' : '4.5/5.0'">5.0/5.0</div>
+              </div>
+              <div class="beneficio-item" style="flex:1;" th:if="${tieneBecaCompleta}">
+                <div class="beneficio-item-label">🎓 Beca de Derechos de Grado</div>
+                <div style="font-size:13px;opacity:.9;">Has obtenido un descuento en tus derechos de grado.</div>
+                <div class="beneficio-item-val">100%</div>
+              </div>
+            </div>
+
+            <div class="vigencia-bar">
+              📅 <span>Vigencia: hasta <strong th:text="${ultimoResultado.fechaRegistro != null ? ultimoResultado.fechaRegistro.plusYears(1) : '—'}">—</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- DESCUENTO (entre 160 y 199) -->
+        <div th:if="${tieneDescuento and !tieneExoneracion}">
+          <div class="beneficio-card" style="background:#7a6030;">
+            <div style="font-size:36px;">📋</div>
+            <div class="beneficio-titulo">DESCUENTO EN DERECHOS DE GRADO</div>
+            <div class="beneficio-subtitulo">
+              Tu puntaje de <span th:text="${ultimoResultado.puntajeTotal}"></span> te otorga un descuento parcial.
+            </div>
+            <div class="vigencia-bar">
+              📅 <span>Vigencia: hasta <strong th:text="${ultimoResultado.fechaRegistro != null ? ultimoResultado.fechaRegistro.plusYears(1) : '—'}">—</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SIN BENEFICIO (por debajo de 160) -->
+        <div th:if="${!tieneDescuento}">
+          <div class="card" style="text-align:center;padding:40px 20px;">
+            <div style="font-size:40px;margin-bottom:12px;">📊</div>
+            <div style="font-size:16px;font-weight:600;margin-bottom:8px;">Tu puntaje no genera beneficio en este momento</div>
+            <div style="font-size:13px;color:var(--text-secondary);max-width:400px;margin:0 auto;">
+              Con un puntaje de <strong th:text="${ultimoResultado.puntajeTotal}"></strong>
+              (<span th:text="${ultimoResultado.nivelSaberPro}"></span>),
+              no aplica exoneración ni beca. Se requiere Nivel 3 o superior (puntaje ≥ 160).
+            </div>
+            <div style="margin-top:20px;">
+              <a href="/estudiante/resultados" class="btn btn-outline">Ver mis resultados</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- SIN RESULTADO -->
+      <div th:unless="${ultimoResultado != null}">
+        <div class="card" style="text-align:center;padding:40px 20px;">
+          <div style="font-size:40px;margin-bottom:12px;">⏳</div>
+          <div style="font-size:15px;font-weight:500;margin-bottom:8px;">Aún no tienes resultados registrados</div>
+          <div style="font-size:13px;color:var(--text-secondary);">
+            Los beneficios se mostrarán una vez el Coordinador registre tus resultados Saber Pro.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+</body>
+</html>

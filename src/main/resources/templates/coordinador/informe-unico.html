@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Informe por Cédula — Coordinador | Saber Pro UTS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">UTS</div>
+      <div class="sidebar-brand"><strong>Saber Pro</strong><span>Sistema de Gestión</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      <a href="/coordinador/dashboard"      class="nav-item">Dashboard</a>
+      <div class="nav-section-label">Estudiantes</div>
+      <a href="/coordinador/estudiantes"    class="nav-item">Gestionar Estudiantes</a>
+      <div class="nav-section-label">Informes</div>
+      <a href="/coordinador/informes"             class="nav-item">Informe General</a>
+      <a href="/coordinador/informes/detallado"   class="nav-item">Informe Detallado</a>
+      <a href="/coordinador/informes/unico"       class="nav-item active">Informe por Cédula</a>
+      <a href="/coordinador/informes/beneficios"  class="nav-item">Informe de Beneficios</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <div class="user-avatar" th:text="${#strings.substring(usuario.username,0,2).toUpperCase()}">CO</div>
+        <div class="user-info">
+          <div class="user-name" th:text="${usuario.username}">coord</div>
+          <div class="user-role">Coordinador</div>
+        </div>
+      </div>
+      <a href="/logout" class="btn-logout">Cerrar Sesión</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div><div class="topbar-title">Informe por Cédula</div><div class="topbar-subtitle">Busca el resultado de un estudiante específico</div></div>
+    </div>
+    <div class="page-content">
+
+      <!-- Búsqueda -->
+      <div class="card" style="margin-bottom:24px;">
+        <form th:action="@{/coordinador/informes/unico}" method="get" class="search-bar">
+          <input type="text" name="cedula" class="form-control"
+                 placeholder="Número de documento del estudiante"
+                 th:value="${filtroCedula}" style="max-width:360px;"/>
+          <button type="submit" class="btn btn-primary">Buscar</button>
+          <a href="/coordinador/informes/unico" class="btn btn-ghost">Limpiar</a>
+        </form>
+      </div>
+
+      <!-- FIX: el controller envía el atributo como "resultadoUnico", no como "resultado" -->
+      <!-- Sin resultado tras búsqueda -->
+      <div class="card" th:if="${filtroCedula != null and resultadoUnico == null}">
+        <div class="empty-state">
+          <p>No se encontró ningún resultado para la cédula <strong th:text="${filtroCedula}"></strong></p>
+        </div>
+      </div>
+
+      <!-- Resultado encontrado -->
+      <div th:if="${resultadoUnico != null}">
+        <div class="result-header" style="margin-bottom:20px;">
+          <div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-bottom:4px;">Estudiante</div>
+            <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700" th:text="${resultadoUnico.estudiante.nombreCompleto}"></div>
+            <div style="font-size:13px;color:var(--text-secondary);margin-top:4px">
+              <span th:text="${resultadoUnico.estudiante.tipoDocumento}"></span>
+              <span th:text="${resultadoUnico.estudiante.numeroDocumento}"></span>
+              &nbsp;·&nbsp;
+              <span th:text="${resultadoUnico.estudiante.facultad != null ? resultadoUnico.estudiante.facultad.nombre : 'Sin facultad'}"></span>
+            </div>
+            <div style="margin-top:12px;">
+              <span class="badge badge-success" th:if="${resultadoUnico.estado == 'ACTIVO'}">Activo</span>
+              <span class="badge badge-danger"  th:if="${resultadoUnico.estado == 'ANULADO'}">Anulado</span>
+              &nbsp;
+              <span class="badge badge-neutral" th:text="'Reg: ' + ${resultadoUnico.numeroRegistro ?: 'N/A'}"></span>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div class="result-score-big" th:text="${resultadoUnico.puntajeTotal ?: 'N/A'}"></div>
+            <div class="result-score-label">Puntaje Global</div>
+            <div style="margin-top:8px;">
+              <span class="badge"
+                    th:classappend="${resultadoUnico.nivelSaberPro == '4'} ? 'nivel-4' : (${resultadoUnico.nivelSaberPro == '3'} ? 'nivel-3' : (${resultadoUnico.nivelSaberPro == '2'} ? 'nivel-2' : 'nivel-1'))"
+                    th:text="'Nivel ' + (${resultadoUnico.nivelSaberPro ?: '—'})"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Componentes -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Componentes evaluados</span></div>
+          <div class="componentes-grid">
+
+            <div class="componente-card" th:if="${resultadoUnico.comunicacionEscrita != null}">
+              <div class="comp-name">Comunicación Escrita</div>
+              <div class="score-bar">
+                <div class="score-bar-track">
+                  <div class="score-bar-fill" th:style="'width:' + ${resultadoUnico.comunicacionEscrita} + '%'"></div>
+                </div>
+                <div class="score-num" th:text="${resultadoUnico.comunicacionEscrita}"></div>
+              </div>
+              <span class="badge" style="margin-top:8px"
+                    th:classappend="${resultadoUnico.comunicacionEscritaNivel == '4'} ? 'nivel-4' : 'nivel-2'"
+                    th:text="'Nivel ' + (${resultadoUnico.comunicacionEscritaNivel ?: '—'})"></span>
+            </div>
+
+            <div class="componente-card" th:if="${resultadoUnico.lecturaCritica != null}">
+              <div class="comp-name">Lectura Crítica</div>
+              <div class="score-bar">
+                <div class="score-bar-track">
+                  <div class="score-bar-fill" th:style="'width:' + ${resultadoUnico.lecturaCritica} + '%'"></div>
+                </div>
+                <div class="score-num" th:text="${resultadoUnico.lecturaCritica}"></div>
+              </div>
+              <span class="badge" style="margin-top:8px"
+                    th:classappend="${resultadoUnico.lecturaCriticaNivel == '4'} ? 'nivel-4' : 'nivel-2'"
+                    th:text="'Nivel ' + (${resultadoUnico.lecturaCriticaNivel ?: '—'})"></span>
+            </div>
+
+            <div class="componente-card" th:if="${resultadoUnico.razonamientoCuantitativo != null}">
+              <div class="comp-name">Razonamiento Cuantitativo</div>
+              <div class="score-bar">
+                <div class="score-bar-track">
+                  <div class="score-bar-fill" th:style="'width:' + ${resultadoUnico.razonamientoCuantitativo} + '%'"></div>
+                </div>
+                <div class="score-num" th:text="${resultadoUnico.razonamientoCuantitativo}"></div>
+              </div>
+              <span class="badge" style="margin-top:8px"
+                    th:classappend="${resultadoUnico.razonamientoCuantitativoNivel == '4'} ? 'nivel-4' : 'nivel-2'"
+                    th:text="'Nivel ' + (${resultadoUnico.razonamientoCuantitativoNivel ?: '—'})"></span>
+            </div>
+
+            <div class="componente-card" th:if="${resultadoUnico.competenciasCiudadanas != null}">
+              <div class="comp-name">Competencias Ciudadanas</div>
+              <div class="score-bar">
+                <div class="score-bar-track">
+                  <div class="score-bar-fill" th:style="'width:' + ${resultadoUnico.competenciasCiudadanas} + '%'"></div>
+                </div>
+                <div class="score-num" th:text="${resultadoUnico.competenciasCiudadanas}"></div>
+              </div>
+              <span class="badge" style="margin-top:8px"
+                    th:classappend="${resultadoUnico.competenciasCiudadanasNivel == '4'} ? 'nivel-4' : 'nivel-2'"
+                    th:text="'Nivel ' + (${resultadoUnico.competenciasCiudadanasNivel ?: '—'})"></span>
+            </div>
+
+            <div class="componente-card" th:if="${resultadoUnico.ingles != null}">
+              <div class="comp-name">Inglés</div>
+              <div class="score-bar">
+                <div class="score-bar-track">
+                  <div class="score-bar-fill" th:style="'width:' + ${resultadoUnico.ingles} + '%'"></div>
+                </div>
+                <div class="score-num" th:text="${resultadoUnico.ingles}"></div>
+              </div>
+              <span class="badge badge-neutral" style="margin-top:8px" th:text="${resultadoUnico.nivelInglesClasificado ?: resultadoUnico.inglesNivel ?: '—'}"></span>
+            </div>
+
+            <div class="componente-card" th:if="${resultadoUnico.formulacionProyectosIngenieria != null}">
+              <div class="comp-name">Formulación Proyectos Ing.</div>
+              <div class="score-bar">
+                <div class="score-bar-track">
+                  <div class="score-bar-fill" th:style="'width:' + ${resultadoUnico.formulacionProyectosIngenieria} + '%'"></div>
+                </div>
+                <div class="score-num" th:text="${resultadoUnico.formulacionProyectosIngenieria}"></div>
+              </div>
+              <span class="badge" style="margin-top:8px"
+                    th:classappend="${resultadoUnico.formulacionProyectosIngenieriaNivel == '4'} ? 'nivel-4' : 'nivel-2'"
+                    th:text="'Nivel ' + (${resultadoUnico.formulacionProyectosIngenieriaNivel ?: '—'})"></span>
+            </div>
+
+            <div class="componente-card" th:if="${resultadoUnico.pensamientoCientificoMatematicas != null}">
+              <div class="comp-name">Pensamiento Científico</div>
+              <div class="score-bar">
+                <div class="score-bar-track">
+                  <div class="score-bar-fill" th:style="'width:' + ${resultadoUnico.pensamientoCientificoMatematicas} + '%'"></div>
+                </div>
+                <div class="score-num" th:text="${resultadoUnico.pensamientoCientificoMatematicas}"></div>
+              </div>
+              <span class="badge" style="margin-top:8px"
+                    th:classappend="${resultadoUnico.pensamientoCientificoMatematicasNivel == '4'} ? 'nivel-4' : 'nivel-2'"
+                    th:text="'Nivel ' + (${resultadoUnico.pensamientoCientificoMatematicasNivel ?: '—'})"></span>
+            </div>
+
+            <div class="componente-card" th:if="${resultadoUnico.disenoSoftware != null}">
+              <div class="comp-name">Diseño de Software</div>
+              <div class="score-bar">
+                <div class="score-bar-track">
+                  <div class="score-bar-fill" th:style="'width:' + ${resultadoUnico.disenoSoftware} + '%'"></div>
+                </div>
+                <div class="score-num" th:text="${resultadoUnico.disenoSoftware}"></div>
+              </div>
+              <span class="badge" style="margin-top:8px"
+                    th:classappend="${resultadoUnico.disenoSoftwareNivel == '4'} ? 'nivel-4' : 'nivel-2'"
+                    th:text="'Nivel ' + (${resultadoUnico.disenoSoftwareNivel ?: '—'})"></span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+</body>
+</html>

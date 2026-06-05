@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — Coordinador | Saber Pro UTS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">UTS</div>
+      <div class="sidebar-brand"><strong>Saber Pro</strong><span>Sistema de Gestión</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      <a href="/coordinador/dashboard" class="nav-item active">Dashboard</a>
+      <div class="nav-section-label">Estudiantes</div>
+      <a href="/coordinador/estudiantes" class="nav-item">Gestionar Estudiantes</a>
+      <div class="nav-section-label">Informes</div>
+      <a href="/coordinador/informes"            class="nav-item">Informe General</a>
+      <a href="/coordinador/informes/detallado"  class="nav-item">Informe Detallado</a>
+      <a href="/coordinador/informes/unico"      class="nav-item">Informe por Cédula</a>
+      <a href="/coordinador/informes/beneficios" class="nav-item">Informe de Beneficios</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <div class="user-avatar" th:text="${#strings.substring(usuario.username,0,2).toUpperCase()}">CO</div>
+        <div class="user-info">
+          <div class="user-name" th:text="${usuario.username}">coord</div>
+          <div class="user-role">Coordinador</div>
+        </div>
+      </div>
+      <a href="/logout" class="btn-logout">Cerrar Sesión</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div><div class="topbar-title">Panel del Coordinador</div><div class="topbar-subtitle">Seguimiento de estudiantes Saber Pro</div></div>
+    </div>
+    <div class="page-content">
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card stat-card-red">
+          <div class="stat-label">Total Estudiantes</div>
+          <div class="stat-value" th:text="${totalEstudiantes}">0</div>
+        </div>
+        <div class="stat-card stat-card-green">
+          <div class="stat-label">Con Resultados</div>
+          <div class="stat-value" th:text="${totalResultados}">0</div>
+        </div>
+        <div class="stat-card stat-card-orange">
+          <div class="stat-label">Sin Resultados</div>
+          <div class="stat-value" th:text="${sinResultados}">0</div>
+        </div>
+      </div>
+
+      <!-- Opciones de Gestión -->
+      <div class="card">
+        <div class="card-header"><span class="card-title">Opciones de Gestión</span></div>
+        <div class="gestion-grid">
+          <a href="/coordinador/estudiantes" class="gestion-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="28" height="28"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+            <span>Gestión de Alumnos (CRUD)</span>
+          </a>
+          <a href="/coordinador/informes" class="gestion-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="28" height="28"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+            <span>Informe General de Alumnos</span>
+          </a>
+          <a href="/coordinador/informes/detallado" class="gestion-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="28" height="28"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z"/></svg>
+            <span>Informe Detallado por Programa</span>
+          </a>
+          <a href="/coordinador/informes/beneficios" class="gestion-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="28" height="28"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
+            <span>Informe de Beneficios</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+</body>
+</html>

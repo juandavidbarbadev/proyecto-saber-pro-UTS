@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Consultas — Docente | Saber Pro UTS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">UTS</div>
+      <div class="sidebar-brand"><strong>Saber Pro</strong><span>Sistema de Gestión</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      <a href="/docente/dashboard" class="nav-item">Dashboard</a>
+      <div class="nav-section-label">Consultas</div>
+      <a href="/docente/consultas" class="nav-item active">Consultar Resultados</a>
+      <a href="/docente/informes"  class="nav-item">Informe General</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <div class="user-avatar" th:text="${#strings.substring(usuario.username,0,2).toUpperCase()}">DO</div>
+        <div class="user-info">
+          <div class="user-name" th:text="${usuario.username}">docente</div>
+          <div class="user-role">Docente</div>
+        </div>
+      </div>
+      <a href="/logout" class="btn-logout">Cerrar Sesión</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div><div class="topbar-title">Consultar Resultados</div><div class="topbar-subtitle">Filtrar por facultad o cédula</div></div>
+    </div>
+    <div class="page-content">
+
+      <!-- Filtros -->
+      <div class="card" style="margin-bottom:24px;">
+        <div class="card-header"><span class="card-title">Filtros de búsqueda</span></div>
+        <div class="grid-2" style="gap:20px;">
+          <!-- Por Facultad -->
+          <form th:action="@{/docente/consultas}" method="get">
+            <label class="form-label">Por Facultad</label>
+            <div style="display:flex;gap:10px;">
+              <select name="facultadId" class="form-select">
+                <option value="">— Seleccionar facultad —</option>
+                <option th:each="f : ${facultades}" th:value="${f.id}" th:text="${f.nombre}"
+                        th:selected="${filtroFacultad == f.id}"></option>
+              </select>
+              <button type="submit" class="btn btn-primary">Filtrar</button>
+            </div>
+          </form>
+          <!-- Por Cédula -->
+          <form th:action="@{/docente/consultas}" method="get">
+            <label class="form-label">Por Cédula</label>
+            <div style="display:flex;gap:10px;">
+              <input type="text" name="cedula" class="form-control"
+                     placeholder="Número de documento" th:value="${filtroCedula}"/>
+              <button type="submit" class="btn btn-primary">Buscar</button>
+            </div>
+          </form>
+        </div>
+        <div style="margin-top:12px;">
+          <a href="/docente/consultas" class="btn btn-ghost btn-sm">Ver todos</a>
+        </div>
+      </div>
+
+      <!-- Resultado único por cédula -->
+      <div th:if="${resultadoUnico != null}" class="card" style="margin-bottom:24px;">
+        <div class="card-header">
+          <span class="card-title">Resultado para: <span th:text="${resultadoUnico.estudiante.nombreCompleto}"></span></span>
+          <span class="badge badge-neutral" th:text="${resultadoUnico.estudiante.numeroDocumento}"></span>
+        </div>
+        <div class="componentes-grid">
+          <div class="componente-card">
+            <div class="comp-name">Puntaje Total</div>
+            <div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:700;color:var(--uts-blue)"
+                 th:text="${resultadoUnico.puntajeTotal ?: '—'}"></div>
+            <span class="badge" style="margin-top:8px"
+                  th:classappend="${resultadoUnico.nivelSaberPro == '4'} ? 'nivel-4' : 'nivel-2'"
+                  th:text="'Nivel ' + (${resultadoUnico.nivelSaberPro ?: '—'})"></span>
+          </div>
+          <div class="componente-card" th:if="${resultadoUnico.comunicacionEscrita != null}">
+            <div class="comp-name">Com. Escrita</div>
+            <div class="score-bar">
+              <div class="score-bar-track"><div class="score-bar-fill" th:style="'width:' + ${resultadoUnico.comunicacionEscrita} + '%'"></div></div>
+              <div class="score-num" th:text="${resultadoUnico.comunicacionEscrita}"></div>
+            </div>
+          </div>
+          <div class="componente-card" th:if="${resultadoUnico.lecturaCritica != null}">
+            <div class="comp-name">Lectura Crítica</div>
+            <div class="score-bar">
+              <div class="score-bar-track"><div class="score-bar-fill" th:style="'width:' + ${resultadoUnico.lecturaCritica} + '%'"></div></div>
+              <div class="score-num" th:text="${resultadoUnico.lecturaCritica}"></div>
+            </div>
+          </div>
+          <div class="componente-card" th:if="${resultadoUnico.razonamientoCuantitativo != null}">
+            <div class="comp-name">Raz. Cuantitativo</div>
+            <div class="score-bar">
+              <div class="score-bar-track"><div class="score-bar-fill" th:style="'width:' + ${resultadoUnico.razonamientoCuantitativo} + '%'"></div></div>
+              <div class="score-num" th:text="${resultadoUnico.razonamientoCuantitativo}"></div>
+            </div>
+          </div>
+          <div class="componente-card" th:if="${resultadoUnico.ingles != null}">
+            <div class="comp-name">Inglés</div>
+            <div class="score-bar">
+              <div class="score-bar-track"><div class="score-bar-fill" th:style="'width:' + ${resultadoUnico.ingles} + '%'"></div></div>
+              <div class="score-num" th:text="${resultadoUnico.ingles}"></div>
+            </div>
+            <span class="badge badge-neutral" style="margin-top:8px" th:text="${resultadoUnico.nivelInglesClasificado ?: ''}"></span>
+          </div>
+          <div class="componente-card" th:if="${resultadoUnico.disenoSoftware != null}">
+            <div class="comp-name">Diseño de Software</div>
+            <div class="score-bar">
+              <div class="score-bar-track"><div class="score-bar-fill" th:style="'width:' + ${resultadoUnico.disenoSoftware} + '%'"></div></div>
+              <div class="score-num" th:text="${resultadoUnico.disenoSoftware}"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla general / por facultad -->
+      <div class="card" th:if="${resultados != null}">
+        <div class="card-header">
+          <span class="card-title">Resultados</span>
+          <span class="badge badge-neutral" th:text="${#lists.size(resultados)} + ' registros'"></span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Estudiante</th>
+                <th>Documento</th>
+                <th>Facultad</th>
+                <th>Puntaje Total</th>
+                <th>Nivel</th>
+                <th>Inglés</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="r : ${resultados}">
+                <td th:text="${r.estudiante.nombreCompleto}"></td>
+                <td style="font-size:12px;color:var(--text-secondary)" th:text="${r.estudiante.numeroDocumento}"></td>
+                <td style="font-size:12px" th:text="${r.estudiante.facultad != null ? r.estudiante.facultad.nombre : '—'}"></td>
+                <td>
+                  <span style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--uts-blue)"
+                        th:text="${r.puntajeTotal ?: '—'}"></span>
+                </td>
+                <td>
+                  <span class="badge"
+                        th:classappend="${r.nivelSaberPro == '4'} ? 'nivel-4' : (${r.nivelSaberPro == '3'} ? 'nivel-3' : (${r.nivelSaberPro == '2'} ? 'nivel-2' : 'nivel-1'))"
+                        th:text="'Nivel ' + (${r.nivelSaberPro ?: '—'})"></span>
+                </td>
+                <td>
+                  <span th:text="${r.ingles ?: '—'}"></span>
+                  <span class="badge badge-neutral" style="margin-left:4px" th:text="${r.nivelInglesClasificado ?: ''}"></span>
+                </td>
+                <td>
+                  <span class="badge badge-success" th:if="${r.estado == 'ACTIVO'}">Activo</span>
+                  <span class="badge badge-danger"  th:if="${r.estado == 'ANULADO'}">Anulado</span>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(resultados)}">
+                <td colspan="7"><div class="empty-state"><p>No se encontraron resultados</p></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+</body>
+</html>

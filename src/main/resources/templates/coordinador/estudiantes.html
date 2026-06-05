@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gestionar Estudiantes — Coordinador | Saber Pro UTS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header"><div class="sidebar-logo">UTS</div><div class="sidebar-brand"><strong>Saber Pro</strong><span>Sistema de Gestión</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      <a href="/coordinador/dashboard" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>Dashboard</a>
+      <div class="nav-section-label">Estudiantes</div>
+      <a href="/coordinador/estudiantes" class="nav-item active"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>Gestionar Estudiantes</a>
+      <div class="nav-section-label">Informes</div>
+      <a href="/coordinador/informes" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>Informe General</a>
+      <a href="/coordinador/informes/unico" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/></svg>Informe por Cédula</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-badge"><div class="user-avatar" th:text="${#strings.substring(usuario.username,0,2).toUpperCase()}">CO</div><div class="user-info"><div class="user-name" th:text="${usuario.username}">coord</div><div class="user-role">Coordinador</div></div></div>
+      <a href="/logout" class="btn-logout"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>Cerrar Sesión</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div><div class="topbar-title">Gestionar Estudiantes</div><div class="topbar-subtitle">CRUD completo de estudiantes del programa</div></div>
+    </div>
+    <div class="page-content">
+      <div class="alert alert-success" th:if="${mensaje}" th:text="${mensaje}"></div>
+      <div class="alert alert-danger"  th:if="${error}"   th:text="${error}"></div>
+
+      <!-- Formulario nuevo/editar -->
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-header">
+          <span class="card-title" th:text="${estudiante.id != null} ? 'Editar Estudiante' : 'Nuevo Estudiante'">Nuevo Estudiante</span>
+          <span class="badge badge-info" th:if="${estudiante.id != null}">Modo edición</span>
+        </div>
+        <form th:action="@{/coordinador/estudiantes/guardar}" th:object="${estudiante}" method="post">
+          <input type="hidden" th:field="*{id}"/>
+          <div class="grid-3" style="gap:14px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Tipo Documento</label>
+              <select th:field="*{tipoDocumento}" class="form-select" required>
+                <option value="CC">Cédula de Ciudadanía</option>
+                <option value="TI">Tarjeta de Identidad</option>
+                <option value="CE">Cédula de Extranjería</option>
+                <option value="PA">Pasaporte</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Número Documento</label>
+              <input type="text" th:field="*{numeroDocumento}" class="form-control" placeholder="1030000001" required/>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Primer Nombre</label>
+              <input type="text" th:field="*{primerNombre}" class="form-control" placeholder="Nombre" required/>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Segundo Nombre</label>
+              <input type="text" th:field="*{segundoNombre}" class="form-control" placeholder="(Opcional)"/>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Primer Apellido</label>
+              <input type="text" th:field="*{primerApellido}" class="form-control" placeholder="Apellido" required/>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Segundo Apellido</label>
+              <input type="text" th:field="*{segundoApellido}" class="form-control" placeholder="(Opcional)"/>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Correo Electrónico</label>
+              <input type="email" th:field="*{email}" class="form-control" placeholder="correo@uts.edu.co"/>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Teléfono</label>
+              <input type="text" th:field="*{telefono}" class="form-control" placeholder="3001234567"/>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">Facultad / Programa</label>
+              <select name="facultadId" class="form-select">
+                <option value="">— Seleccionar —</option>
+                <option th:each="f : ${facultades}" th:value="${f.id}" th:text="${f.nombre}" th:selected="${estudiante.facultad != null and estudiante.facultad.id == f.id}"></option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px;align-items:center;">
+            <button type="submit" class="btn btn-primary">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Guardar Estudiante
+            </button>
+            <a href="/coordinador/estudiantes" class="btn btn-ghost">Cancelar</a>
+            <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+              <label style="font-size:12px;color:var(--text-secondary);">Aprobado Saber Pro</label>
+              <input type="checkbox" th:field="*{aprobadoSaberPro}" style="width:16px;height:16px;accent-color:var(--uts-blue);"/>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabla de estudiantes con búsqueda y paginación -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Listado de Estudiantes</span>
+          <span class="badge badge-neutral" id="count-badge" th:text="${#lists.size(estudiantes)} + ' registros'"></span>
+        </div>
+
+        <!-- Barra de búsqueda -->
+        <div class="table-toolbar">
+          <div class="search-input-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803a7.5 7.5 0 0010.607 0z"/></svg>
+            <input type="text" id="searchInput" class="form-control" placeholder="Buscar por nombre, documento o correo…" oninput="filtrarTabla()"/>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select class="form-select" id="filterAprobado" onchange="filtrarTabla()" style="width:auto;padding:8px 28px 8px 12px;">
+              <option value="">Todos los estados</option>
+              <option value="aprobado">Aprobados</option>
+              <option value="pendiente">Pendientes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="estudiantesTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Documento</th>
+                <th>Nombre Completo</th>
+                <th>Correo</th>
+                <th>Programa</th>
+                <th>Saber Pro</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-body">
+              <tr th:each="e, stat : ${estudiantes}" th:attr="data-nombre=${e.nombreCompleto},data-doc=${e.numeroDocumento},data-email=${e.email},data-aprobado=${e.aprobadoSaberPro}">
+                <td style="color:var(--text-muted);font-size:12px;" th:text="${stat.count}"></td>
+                <td>
+                  <div style="font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;" th:text="${e.tipoDocumento + ' ' + e.numeroDocumento}"></div>
+                </td>
+                <td>
+                  <div style="font-weight:500;" th:text="${e.nombreCompleto}"></div>
+                  <div style="font-size:11px;color:var(--text-muted);" th:text="${e.telefono ?: ''}"></div>
+                </td>
+                <td style="font-size:12px;color:var(--text-secondary);" th:text="${e.email ?: '—'}"></td>
+                <td><span class="badge badge-neutral" th:text="${e.facultad != null ? e.facultad.nombre : 'Sin asignar'}"></span></td>
+                <td>
+                  <span class="badge badge-success" th:if="${e.aprobadoSaberPro}">Aprobado</span>
+                  <span class="badge badge-warning" th:unless="${e.aprobadoSaberPro}">Pendiente</span>
+                </td>
+                <td>
+                  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                    <a th:href="@{/coordinador/estudiantes/editar/{id}(id=${e.id})}" class="btn btn-outline btn-sm">Editar</a>
+                    <a th:href="@{/coordinador/informes/unico?cedula={doc}(doc=${e.numeroDocumento})}" class="btn btn-sm" style="background:var(--uts-primary-dim);color:var(--uts-primary);border:1px solid var(--uts-primary-line);">Ver</a>
+                    <a th:href="@{/coordinador/estudiantes/eliminar/{id}(id=${e.id})}" class="btn btn-danger btn-sm" onclick="return confirm('¿Eliminar este estudiante?')">Eliminar</a>
+                  </div>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(estudiantes)}" id="empty-row">
+                <td colspan="7"><div class="empty-state"><p>No hay estudiantes registrados</p></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Paginación -->
+        <div class="pagination" id="paginacion">
+          <span id="pag-info" style="font-size:12px;">Mostrando <strong id="pag-desde">1</strong>–<strong id="pag-hasta">10</strong> de <strong id="pag-total">0</strong></span>
+          <div class="pagination-controls" id="pag-controls"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  const ROWS_PER_PAGE = 10;
+  let currentPage = 1;
+  let visibleRows = [];
+
+  function filtrarTabla() {
+    const q     = document.getElementById('searchInput').value.toLowerCase();
+    const apFil = document.getElementById('filterAprobado').value;
+    const rows  = Array.from(document.querySelectorAll('#tabla-body tr[data-nombre]'));
+
+    visibleRows = rows.filter(row => {
+      const nombre  = (row.dataset.nombre  || '').toLowerCase();
+      const doc     = (row.dataset.doc     || '').toLowerCase();
+      const email   = (row.dataset.email   || '').toLowerCase();
+      const aprobado= row.dataset.aprobado === 'true';
+
+      const matchText = !q || nombre.includes(q) || doc.includes(q) || email.includes(q);
+      const matchAp   = !apFil
+        || (apFil === 'aprobado'  && aprobado)
+        || (apFil === 'pendiente' && !aprobado);
+
+      row.style.display = 'none';
+      return matchText && matchAp;
+    });
+
+    currentPage = 1;
+    renderPage();
+  }
+
+  function renderPage() {
+    const total = visibleRows.length;
+    const totalPages = Math.max(1, Math.ceil(total / ROWS_PER_PAGE));
+    if (currentPage > totalPages) currentPage = totalPages;
+
+    const desde = (currentPage - 1) * ROWS_PER_PAGE;
+    const hasta = Math.min(desde + ROWS_PER_PAGE, total);
+
+    visibleRows.forEach((row, i) => {
+      row.style.display = (i >= desde && i < hasta) ? '' : 'none';
+    });
+
+    document.getElementById('pag-desde').textContent = total === 0 ? 0 : desde + 1;
+    document.getElementById('pag-hasta').textContent = hasta;
+    document.getElementById('pag-total').textContent = total;
+    document.getElementById('count-badge').textContent = total + ' registros';
+
+    // Renderizar botones
+    const ctrl = document.getElementById('pag-controls');
+    ctrl.innerHTML = '';
+    const addBtn = (label, page, active, disabled) => {
+      const b = document.createElement('button');
+      b.className = 'pagination-btn' + (active ? ' active' : '');
+      b.textContent = label;
+      b.disabled = disabled;
+      b.onclick = () => { currentPage = page; renderPage(); };
+      ctrl.appendChild(b);
+    };
+    addBtn('‹', currentPage - 1, false, currentPage === 1);
+    for (let p = 1; p <= totalPages; p++) {
+      if (totalPages <= 7 || Math.abs(p - currentPage) <= 1 || p === 1 || p === totalPages) {
+        addBtn(p, p, p === currentPage, false);
+      } else if (Math.abs(p - currentPage) === 2) {
+        const s = document.createElement('span');
+        s.className = 'pagination-btn'; s.textContent = '…'; s.style.cursor='default';
+        ctrl.appendChild(s);
+      }
+    }
+    addBtn('›', currentPage + 1, false, currentPage === totalPages);
+  }
+
+  // Init
+  window.addEventListener('DOMContentLoaded', () => {
+    visibleRows = Array.from(document.querySelectorAll('#tabla-body tr[data-nombre]'));
+    renderPage();
+  });
+</script>
+</body>
+</html>

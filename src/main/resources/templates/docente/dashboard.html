@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard — Docente | Saber Pro UTS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">UTS</div>
+      <div class="sidebar-brand"><strong>Saber Pro</strong><span>Sistema de Gestión</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      <a href="/docente/dashboard"  class="nav-item active">Dashboard</a>
+      <div class="nav-section-label">Consultas</div>
+      <a href="/docente/consultas"  class="nav-item">Consultar Resultados</a>
+      <a href="/docente/informes"   class="nav-item">Informe General</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <div class="user-avatar" th:text="${#strings.substring(usuario.username,0,2).toUpperCase()}">DO</div>
+        <div class="user-info">
+          <div class="user-name" th:text="${usuario.username}">docente</div>
+          <div class="user-role">Docente</div>
+        </div>
+      </div>
+      <a href="/logout" class="btn-logout">Cerrar Sesión</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div><div class="topbar-title">Dashboard Docente</div><div class="topbar-subtitle">Consultas y seguimiento académico</div></div>
+    </div>
+    <div class="page-content">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Estudiantes</div>
+          <div class="stat-value" th:text="${totalEstudiantes}">0</div>
+          <div class="stat-desc">En el sistema</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Resultados Registrados</div>
+          <div class="stat-value" th:text="${totalResultados}">0</div>
+          <div class="stat-desc">Exámenes cargados</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><span class="card-title">Accesos rápidos</span></div>
+        <div style="display:flex;gap:12px;">
+          <a href="/docente/consultas"  class="btn btn-outline" style="flex:1;justify-content:center;">Consultar por Facultad / Cédula</a>
+          <a href="/docente/informes"   class="btn btn-outline" style="flex:1;justify-content:center;">Ver Informe General</a>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

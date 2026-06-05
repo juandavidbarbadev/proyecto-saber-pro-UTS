@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Informe General — Docente | Saber Pro UTS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">UTS</div>
+      <div class="sidebar-brand"><strong>Saber Pro</strong><span>Sistema de Gestión</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      <a href="/docente/dashboard" class="nav-item">Dashboard</a>
+      <div class="nav-section-label">Consultas</div>
+      <a href="/docente/consultas" class="nav-item">Consultar Resultados</a>
+      <a href="/docente/informes"  class="nav-item active">Informe General</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <div class="user-avatar" th:text="${#strings.substring(usuario.username,0,2).toUpperCase()}">DO</div>
+        <div class="user-info">
+          <div class="user-name" th:text="${usuario.username}">docente</div>
+          <div class="user-role">Docente</div>
+        </div>
+      </div>
+      <a href="/logout" class="btn-logout">Cerrar Sesión</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div><div class="topbar-title">Informe General</div><div class="topbar-subtitle">Todos los resultados Saber Pro</div></div>
+      <button onclick="window.print()" class="btn btn-outline btn-sm">Imprimir</button>
+    </div>
+    <div class="page-content">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Resultados Saber Pro</span>
+          <span class="badge badge-neutral" th:text="${#lists.size(resultados)} + ' registros'"></span>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Estudiante</th><th>Documento</th><th>Facultad</th>
+                <th>Puntaje</th><th>Nivel</th><th>Inglés</th>
+                <th>Com.Escrita</th><th>Lect.Crítica</th><th>Raz.Cuant.</th>
+                <th>Comp.Ciu.</th><th>Form.Proy.</th><th>Pens.Cient.</th><th>Dis.SW</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="r : ${resultados}">
+                <td th:text="${r.estudiante.nombreCompleto}"></td>
+                <td style="font-size:12px;color:var(--text-secondary)" th:text="${r.estudiante.numeroDocumento}"></td>
+                <td style="font-size:12px" th:text="${r.estudiante.facultad != null ? r.estudiante.facultad.nombre : '—'}"></td>
+                <td><span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--uts-blue)" th:text="${r.puntajeTotal ?: '—'}"></span></td>
+                <td><span class="badge" th:classappend="${r.nivelSaberPro == '4'} ? 'nivel-4' : 'nivel-2'" th:text="'N' + (${r.nivelSaberPro ?: '—'})"></span></td>
+                <td>
+                  <span th:text="${r.ingles ?: '—'}"></span>
+                  <span class="badge badge-neutral" th:text="${r.nivelInglesClasificado ?: ''}"></span>
+                </td>
+                <td th:text="${r.comunicacionEscrita ?: '—'}"></td>
+                <td th:text="${r.lecturaCritica ?: '—'}"></td>
+                <td th:text="${r.razonamientoCuantitativo ?: '—'}"></td>
+                <td th:text="${r.competenciasCiudadanas ?: '—'}"></td>
+                <td th:text="${r.formulacionProyectosIngenieria ?: '—'}"></td>
+                <td th:text="${r.pensamientoCientificoMatematicas ?: '—'}"></td>
+                <td th:text="${r.disenoSoftware ?: '—'}"></td>
+                <td>
+                  <span class="badge badge-success" th:if="${r.estado == 'ACTIVO'}">Activo</span>
+                  <span class="badge badge-danger"  th:if="${r.estado == 'ANULADO'}">Anulado</span>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(resultados)}">
+                <td colspan="14"><div class="empty-state"><p>No hay resultados</p></div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

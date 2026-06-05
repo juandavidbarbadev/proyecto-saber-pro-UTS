@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Informe de Beneficios — Coordinador | Saber Pro UTS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <style>
+    .header-beneficios { background: #4a7c59; padding: 28px; text-align:center; color:white; border-radius:12px 12px 0 0; }
+    .header-beneficios .titulo { font-size:20px; font-weight:600; margin-bottom:4px; }
+    .header-beneficios .subtitulo { font-size:13px; opacity:.8; }
+    .beneficio-chip { background:#e8f5e9; color:#2d6a2d; border-radius:20px; padding:3px 10px; font-size:11px; font-weight:500; }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">UTS</div>
+      <div class="sidebar-brand"><strong>Saber Pro</strong><span>Sistema de Gestión</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/coordinador/dashboard"           class="nav-item">Dashboard</a>
+      <a href="/coordinador/estudiantes"          class="nav-item">Gestionar Estudiantes</a>
+      <a href="/coordinador/informes"             class="nav-item">Informe General</a>
+      <a href="/coordinador/informes/detallado"   class="nav-item">Informe Detallado</a>
+      <a href="/coordinador/informes/unico"       class="nav-item">Informe por Cédula</a>
+      <a href="/coordinador/informes/beneficios"  class="nav-item active">Informe de Beneficios</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <div class="user-avatar" th:text="${#strings.substring(usuario.username,0,2).toUpperCase()}">CO</div>
+        <div class="user-info">
+          <div class="user-name" th:text="${usuario.username}">coord</div>
+          <div class="user-role">Coordinador</div>
+        </div>
+      </div>
+      <a href="/logout" class="btn-logout">Cerrar Sesión</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div><div class="topbar-title">Informe de Beneficios</div></div>
+      <div style="display:flex;gap:8px;">
+        <a href="/coordinador/dashboard" class="btn btn-outline" style="font-size:12px;">← Volver al Panel</a>
+        <button onclick="window.print()" class="btn btn-primary" style="font-size:12px;">🖨 Imprimir</button>
+      </div>
+    </div>
+    <div class="page-content">
+
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="header-beneficios">
+          <div style="font-size:28px;margin-bottom:6px;">🏆</div>
+          <div class="titulo">Informe de Beneficios</div>
+          <div class="subtitulo">Estudiantes con Exoneración y Becas — Saber Pro</div>
+        </div>
+
+        <div style="padding:20px;">
+          <div style="font-weight:600;font-size:14px;margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+            🎓 Estudiantes con Exoneración de Trabajo de Grado
+            <span class="badge badge-neutral" th:text="${#lists.size(resultados)} + ' estudiantes'"></span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Documento</th>
+                  <th>Nombre Completo</th>
+                  <th>Programa</th>
+                  <th>Puntaje Global</th>
+                  <th>Nivel</th>
+                  <th>Beneficio</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr th:each="r, stat : ${resultados}">
+                  <td th:text="${stat.count}" style="color:var(--text-muted);font-size:12px;"></td>
+                  <td style="font-size:12px;" th:text="${r.estudiante.numeroDocumento}"></td>
+                  <td style="font-weight:500;" th:text="${r.estudiante.nombreCompleto}"></td>
+                  <td style="font-size:12px;" th:text="${r.estudiante.facultad != null ? r.estudiante.facultad.nombre : '—'}"></td>
+                  <td style="text-align:center;font-weight:700;color:var(--uts-primary);" th:text="${r.puntajeTotal}"></td>
+                  <td style="text-align:center;">
+                    <span class="badge"
+                      th:classappend="${#strings.contains(r.nivelSaberPro,'4')} ? 'badge-success' : 'badge-info'"
+                      th:text="${r.nivelSaberPro}"></span>
+                  </td>
+                  <td>
+                    <!-- FIX: reemplaza T(Integer).parseInt bloqueado por #numbers.formatInteger via comparación de string -->
+                    <span class="beneficio-chip"
+                      th:text="${#strings.length(r.puntajeTotal) == 3 and r.puntajeTotal >= '241'}
+                        ? 'Exoneración nota 5.0 + Beca 100% — Puntaje superior a 241'
+                        : 'Exonerado trabajo de grado (nota 4.5)'">
+                    </span>
+                  </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(resultados)}">
+                  <td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">
+                    No hay estudiantes con beneficios registrados actualmente.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+</body>
+</html>

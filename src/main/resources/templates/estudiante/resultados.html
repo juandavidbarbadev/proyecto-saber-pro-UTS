@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mis Resultados Saber Pro | Saber Pro UTS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header"><div class="sidebar-logo">UTS</div><div class="sidebar-brand"><strong>Saber Pro</strong><span>Portal Estudiante</span></div></div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Mi Portal</div>
+      <a href="/estudiante/dashboard" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></svg>Inicio</a>
+      <a href="/estudiante/perfil" class="nav-item"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>Mis Datos</a>
+      <a href="/estudiante/resultados" class="nav-item active"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" width="16" height="16"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>Mis Resultados</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-badge"><div class="user-avatar" th:text="${#strings.substring(usuario.username,0,2).toUpperCase()}">ES</div><div class="user-info"><div class="user-name" th:text="${usuario.username}">estudiante</div><div class="user-role">Estudiante</div></div></div>
+      <a href="/logout" class="btn-logout"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75"/></svg>Cerrar Sesión</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div><div class="topbar-title">Mis Resultados Saber Pro</div><div class="topbar-subtitle">Detalle de puntajes por competencia</div></div>
+    </div>
+
+    <div class="page-content">
+
+      <!-- Sin resultados -->
+      <div th:if="${#lists.isEmpty(resultados)}">
+        <div class="card">
+          <div class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+            <p>Aún no tienes resultados del examen Saber Pro registrados.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Con resultados -->
+      <div th:each="resultado, stat : ${resultados}" style="margin-bottom:28px;">
+
+        <!-- Header de puntaje global -->
+        <div class="result-header" style="margin-bottom:20px;">
+          <div>
+            <div style="font-size:11px;color:rgba(255,255,255,0.6);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;">
+              Examen #<span th:text="${stat.count}"></span> · <span th:text="${resultado.fechaRegistro}"></span>
+            </div>
+            <div class="result-score-big" th:text="${resultado.puntajeTotal}">0</div>
+            <div class="result-score-label">Puntaje Global</div>
+            <div style="margin-top:12px;">
+              <span style="background:rgba(255,255,255,0.15);color:#fff;padding:5px 14px;border-radius:99px;font-size:13px;font-weight:500;" th:text="'Nivel ' + ${resultado.nivelSaberPro}">Nivel</span>
+            </div>
+          </div>
+          <div style="text-align:right;position:relative;z-index:1;">
+            <div style="font-size:11px;color:rgba(255,255,255,0.5);margin-bottom:4px;">N° Registro</div>
+            <div style="font-family:'Outfit',sans-serif;font-weight:600;font-size:14px;color:#93C5FD;" th:text="${resultado.numeroRegistro}"></div>
+            <div style="margin-top:12px;">
+              <span th:if="${resultado.estado == 'ACTIVO'}" style="background:rgba(74,222,128,0.15);color:#4ADE80;border:1px solid rgba(74,222,128,0.3);padding:3px 10px;border-radius:99px;font-size:11px;font-weight:500;">ACTIVO</span>
+              <span th:if="${resultado.estado == 'ANULADO'}" style="background:rgba(248,113,113,0.15);color:#F87171;border:1px solid rgba(248,113,113,0.3);padding:3px 10px;border-radius:99px;font-size:11px;font-weight:500;">ANULADO</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gráfica de barras horizontales -->
+        <div class="card" style="margin-bottom:16px;" th:if="${resultado.estado == 'ACTIVO'}">
+          <div class="card-header">
+            <span class="card-title">Puntajes por Competencia</span>
+            <span class="badge badge-info">Visualización</span>
+          </div>
+          <div style="padding:8px 0;">
+            <canvas th:id="'chart-' + ${stat.index}" height="140"></canvas>
+          </div>
+        </div>
+
+        <!-- Tabla de competencias -->
+        <div class="card" th:if="${resultado.estado == 'ACTIVO'}">
+          <div class="card-header">
+            <span class="card-title">Detalle por Módulo</span>
+          </div>
+          <div class="componentes-grid">
+
+            <div class="componente-card">
+              <div class="comp-name">Comunicación Escrita</div>
+              <div class="score-bar">
+                <div class="score-bar-track"><div class="score-bar-fill" th:style="'width:' + (${resultado.comunicacionEscrita != null ? resultado.comunicacionEscrita / 3 : 0}) + '%'"></div></div>
+                <span class="score-num" th:text="${resultado.comunicacionEscrita ?: '—'}"></span>
+              </div>
+              <div style="margin-top:6px;"><span class="nivel-2" th:classappend="${resultado.comunicacionEscritaNivel != null ? 'nivel-' + resultado.comunicacionEscritaNivel.replace('Nivel ','') : ''}" th:text="${resultado.comunicacionEscritaNivel ?: '—'}"></span></div>
+            </div>
+
+            <div class="componente-card">
+              <div class="comp-name">Razonamiento Cuantitativo</div>
+              <div class="score-bar">
+                <div class="score-bar-track"><div class="score-bar-fill" th:style="'width:' + (${resultado.razonamientoCuantitativo != null ? resultado.razonamientoCuantitativo / 3 : 0}) + '%'"></div></div>
+                <span class="score-num" th:text="${resultado.razonamientoCuantitativo ?: '—'}"></span>
+              </div>
+              <div style="margin-top:6px;"><span th:text="${resultado.razonamientoCuantitativoNivel ?: '—'}" class="badge badge-neutral"></span></div>
+            </div>
+
+            <div class="componente-card">
+              <div class="comp-name">Lectura Crítica</div>
+              <div class="score-bar">
+                <div class="score-bar-track"><div class="score-bar-fill" th:style="'width:' + (${resultado.lecturaCritica != null ? resultado.lecturaCritica / 3 : 0}) + '%'"></div></div>
+                <span class="score-num" th:text="${resultado.lecturaCritica ?: '—'}"></span>
+              </div>
+              <div style="margin-top:6px;"><span th:text="${resultado.lecturaCriticaNivel ?: '—'}" class="badge badge-neutral"></span></div>
+            </div>
+
+            <div class="componente-card">
+              <div class="comp-name">Competencias Ciudadanas</div>
+              <div class="score-bar">
+                <div class="score-bar-track"><div class="score-bar-fill" th:style="'width:' + (${resultado.competenciasCiudadanas != null ? resultado.competenciasCiudadanas / 3 : 0}) + '%'"></div></div>
+                <span class="score-num" th:text="${resultado.competenciasCiudadanas ?: '—'}"></span>
+              </div>
+              <div style="margin-top:6px;"><span th:text="${resultado.competenciasCiudadanasNivel ?: '—'}" class="badge badge-neutral"></span></div>
+            </div>
+
+            <div class="componente-card">
+              <div class="comp-name">Inglés</div>
+              <div class="score-bar">
+                <div class="score-bar-track"><div class="score-bar-fill" th:style="'width:' + (${resultado.ingles != null ? resultado.ingles / 3 : 0}) + '%'"></div></div>
+                <span class="score-num" th:text="${resultado.ingles ?: '—'}"></span>
+              </div>
+              <div style="margin-top:6px;display:flex;gap:6px;align-items:center;">
+                <span th:text="${resultado.inglesNivel ?: '—'}" class="badge badge-neutral"></span>
+                <span th:text="${resultado.nivelInglesClasificado ?: ''}" class="badge badge-info" th:if="${resultado.nivelInglesClasificado != null}"></span>
+              </div>
+            </div>
+
+            <div class="componente-card" th:if="${resultado.formulacionProyectosIngenieria != null}">
+              <div class="comp-name">Formulación de Proyectos</div>
+              <div class="score-bar">
+                <div class="score-bar-track"><div class="score-bar-fill" th:style="'width:' + (${resultado.formulacionProyectosIngenieria / 3}) + '%'"></div></div>
+                <span class="score-num" th:text="${resultado.formulacionProyectosIngenieria}"></span>
+              </div>
+              <div style="margin-top:6px;"><span th:text="${resultado.formulacionProyectosIngenieriaNivel ?: '—'}" class="badge badge-neutral"></span></div>
+            </div>
+
+            <div class="componente-card" th:if="${resultado.pensamientoCientificoMatematicas != null}">
+              <div class="comp-name">Pensamiento Científico</div>
+              <div class="score-bar">
+                <div class="score-bar-track"><div class="score-bar-fill" th:style="'width:' + (${resultado.pensamientoCientificoMatematicas / 3}) + '%'"></div></div>
+                <span class="score-num" th:text="${resultado.pensamientoCientificoMatematicas}"></span>
+              </div>
+              <div style="margin-top:6px;"><span th:text="${resultado.pensamientoCientificoMatematicasNivel ?: '—'}" class="badge badge-neutral"></span></div>
+            </div>
+
+            <div class="componente-card" th:if="${resultado.disenoSoftware != null}">
+              <div class="comp-name">Diseño de Software</div>
+              <div class="score-bar">
+                <div class="score-bar-track"><div class="score-bar-fill" th:style="'width:' + (${resultado.disenoSoftware / 3}) + '%'"></div></div>
+                <span class="score-num" th:text="${resultado.disenoSoftware}"></span>
+              </div>
+              <div style="margin-top:6px;"><span th:text="${resultado.disenoSoftwareNivel ?: '—'}" class="badge badge-neutral"></span></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Script para la gráfica de este resultado -->
+        <script th:if="${resultado.estado == 'ACTIVO'}" th:inline="javascript">
+          document.addEventListener('DOMContentLoaded', function() {
+            var idx  = /*[[${stat.index}]]*/ 0;
+            var labels = ['Com. Escrita','Raz. Cuantitativo','Lectura Crítica','Comp. Ciudadanas','Inglés','Form. Proyectos','Pens. Científico','Diseño Software'];
+            var scores = [
+              /*[[${resultado.comunicacionEscrita ?: 0}]]*/ 0,
+              /*[[${resultado.razonamientoCuantitativo ?: 0}]]*/ 0,
+              /*[[${resultado.lecturaCritica ?: 0}]]*/ 0,
+              /*[[${resultado.competenciasCiudadanas ?: 0}]]*/ 0,
+              /*[[${resultado.ingles ?: 0}]]*/ 0,
+              /*[[${resultado.formulacionProyectosIngenieria ?: 0}]]*/ 0,
+              /*[[${resultado.pensamientoCientificoMatematicas ?: 0}]]*/ 0,
+              /*[[${resultado.disenoSoftware ?: 0}]]*/ 0
+            ];
+            var filtered = labels.filter((_,i) => scores[i] > 0);
+            var filteredScores = scores.filter(s => s > 0);
+
+            var ctx = document.getElementById('chart-' + idx);
+            if (!ctx) return;
+            new Chart(ctx, {
+              type: 'bar',
+              data: {
+                labels: filtered,
+                datasets: [{
+                  data: filteredScores,
+                  backgroundColor: filteredScores.map(s =>
+                    s >= 180 ? 'rgba(13,148,136,0.75)'
+                    : s >= 140 ? 'rgba(37,99,235,0.7)'
+                    : s >= 110 ? 'rgba(217,119,6,0.7)'
+                    : 'rgba(220,38,38,0.65)'
+                  ),
+                  borderRadius: 5,
+                  borderSkipped: false,
+                }]
+              },
+              options: {
+                responsive: true,
+                plugins: {
+                  legend: { display: false },
+                  tooltip: {
+                    callbacks: { label: ctx => ' Puntaje: ' + ctx.parsed.y }
+                  }
+                },
+                scales: {
+                  x: {
+                    grid: { color: 'rgba(0,0,0,0.05)' },
+                    ticks: { font: { size: 11 }, color: '#64748B' }
+                  },
+                  y: {
+                    beginAtZero: false,
+                    min: 50,
+                    max: 300,
+                    grid: { color: 'rgba(0,0,0,0.04)' },
+                    ticks: { font: { size: 11 }, color: '#64748B' }
+                  }
+                }
+              }
+            });
+          });
+        </script>
+
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

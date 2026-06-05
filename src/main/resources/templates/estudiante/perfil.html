@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Datos Personales — Estudiante | Saber Pro UTS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">UTS</div>
+      <div class="sidebar-brand"><strong>Saber Pro</strong><span>Sistema de Gestión</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Mi Espacio</div>
+      <a href="/estudiante/dashboard"  class="nav-item">Inicio</a>
+      <a href="/estudiante/perfil"     class="nav-item active">Datos Personales</a>
+      <a href="/estudiante/resultados" class="nav-item">Mis Resultados</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <div class="user-avatar" th:if="${estudiante != null}"
+             th:text="${#strings.substring(estudiante.primerNombre,0,1) + #strings.substring(estudiante.primerApellido,0,1)}">ES</div>
+        <div class="user-info">
+          <div class="user-name" th:text="${estudiante != null ? estudiante.primerNombre + ' ' + estudiante.primerApellido : usuario.username}"></div>
+          <div class="user-role">Estudiante</div>
+        </div>
+      </div>
+      <a href="/logout" class="btn-logout">Cerrar Sesión</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div><div class="topbar-title">Datos Personales</div><div class="topbar-subtitle">Tu información de identificación</div></div>
+    </div>
+    <div class="page-content">
+      <div class="card" th:if="${estudiante != null}">
+        <div class="card-header"><span class="card-title">Información del Estudiante</span></div>
+        <div class="grid-2" style="gap:24px;">
+          <div>
+            <!-- Avatar grande -->
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;">
+              <div style="width:64px;height:64px;border-radius:50%;background:var(--uts-blue);
+                          display:flex;align-items:center;justify-content:center;
+                          font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#080B0D;">
+                <span th:text="${#strings.substring(estudiante.primerNombre,0,1) + #strings.substring(estudiante.primerApellido,0,1)}">ES</span>
+              </div>
+              <div>
+                <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700" th:text="${estudiante.nombreCompleto}"></div>
+                <div style="font-size:12px;color:var(--text-secondary)" th:text="${estudiante.facultad != null ? estudiante.facultad.nombre : 'Sin facultad asignada'}"></div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Campos -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
+              <div>
+                <div class="form-label">Tipo Documento</div>
+                <div style="font-size:14px" th:text="${estudiante.tipoDocumento}"></div>
+              </div>
+              <div>
+                <div class="form-label">Número Documento</div>
+                <div style="font-family:'Syne',sans-serif;font-size:14px" th:text="${estudiante.numeroDocumento}"></div>
+              </div>
+              <div>
+                <div class="form-label">Primer Nombre</div>
+                <div style="font-size:14px" th:text="${estudiante.primerNombre}"></div>
+              </div>
+              <div>
+                <div class="form-label">Segundo Nombre</div>
+                <div style="font-size:14px" th:text="${estudiante.segundoNombre ?: '—'}"></div>
+              </div>
+              <div>
+                <div class="form-label">Primer Apellido</div>
+                <div style="font-size:14px" th:text="${estudiante.primerApellido}"></div>
+              </div>
+              <div>
+                <div class="form-label">Segundo Apellido</div>
+                <div style="font-size:14px" th:text="${estudiante.segundoApellido ?: '—'}"></div>
+              </div>
+              <div>
+                <div class="form-label">Email</div>
+                <div style="font-size:14px" th:text="${estudiante.email ?: '—'}"></div>
+              </div>
+              <div>
+                <div class="form-label">Teléfono</div>
+                <div style="font-size:14px" th:text="${estudiante.telefono ?: '—'}"></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="stat-card" style="margin-bottom:16px;">
+              <div class="stat-label">Estado Saber Pro</div>
+              <div style="margin-top:8px;">
+                <span class="badge badge-success" th:if="${estudiante.aprobadoSaberPro}" style="font-size:13px;padding:8px 16px;">Aprobado</span>
+                <span class="badge badge-warning" th:unless="${estudiante.aprobadoSaberPro}" style="font-size:13px;padding:8px 16px;">Pendiente aprobación</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Comprobante de Pago</div>
+              <div style="margin-top:8px;">
+                <span class="badge badge-success" th:if="${estudiante.pagoUrl != null}" style="font-size:13px;padding:8px 16px;">Cargado</span>
+                <span class="badge badge-neutral" th:unless="${estudiante.pagoUrl != null}" style="font-size:13px;padding:8px 16px;">Sin cargar</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div th:unless="${estudiante != null}">
+        <div class="empty-state"><p>No se encontró información del estudiante</p></div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

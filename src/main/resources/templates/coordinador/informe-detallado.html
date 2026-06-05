@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Informe Detallado — Coordinador | Saber Pro UTS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">UTS</div>
+      <div class="sidebar-brand"><strong>Saber Pro</strong><span>Sistema de Gestión</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="/coordinador/dashboard"           class="nav-item">Dashboard</a>
+      <a href="/coordinador/estudiantes"          class="nav-item">Gestionar Estudiantes</a>
+      <a href="/coordinador/informes"             class="nav-item">Informe General</a>
+      <a href="/coordinador/informes/detallado"   class="nav-item active">Informe Detallado</a>
+      <a href="/coordinador/informes/unico"       class="nav-item">Informe por Cédula</a>
+      <a href="/coordinador/informes/beneficios"  class="nav-item">Informe de Beneficios</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <div class="user-avatar" th:text="${#strings.substring(usuario.username,0,2).toUpperCase()}">CO</div>
+        <div class="user-info">
+          <div class="user-name" th:text="${usuario.username}">coord</div>
+          <div class="user-role">Coordinador</div>
+        </div>
+      </div>
+      <a href="/logout" class="btn-logout">Cerrar Sesión</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div><div class="topbar-title">Informe Detallado de Resultados Saber Pro</div></div>
+      <a href="/coordinador/dashboard" class="btn btn-outline" style="font-size:12px;">← Volver al Panel</a>
+    </div>
+    <div class="page-content">
+
+      <!-- Filtro por facultad -->
+      <div class="card" style="margin-bottom:16px;">
+        <form th:action="@{/coordinador/informes/detallado}" method="get" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <label style="font-size:13px;font-weight:500;">Filtrar por programa:</label>
+          <select name="facultadId" style="font-size:13px;padding:6px 12px;border-radius:6px;border:1px solid var(--border-light);background:var(--bg-base);">
+            <option value="">— Todos los programas —</option>
+            <option th:each="f : ${facultades}" th:value="${f.id}" th:text="${f.nombre}"
+                    th:selected="${f.id == facultadSeleccionada}"></option>
+          </select>
+          <button type="submit" class="btn btn-primary" style="font-size:12px;padding:6px 16px;">Filtrar</button>
+          <a href="/coordinador/informes/detallado" class="btn btn-outline" style="font-size:12px;">Ver todos</a>
+          <button type="button" onclick="window.print()" class="btn btn-outline" style="font-size:12px;margin-left:auto;">🖨 Imprimir</button>
+        </form>
+      </div>
+
+      <!-- Tabla detallada -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Resultados Detallados</span>
+          <span class="badge badge-neutral" th:text="${#lists.size(resultados)} + ' registros'"></span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table" style="min-width:1100px;">
+            <thead>
+              <tr>
+                <th>Documento</th>
+                <th>Estudiante</th>
+                <th>Programa</th>
+                <th>Puntaje Global</th>
+                <th>Nivel Global</th>
+                <th>Com. Escrita</th>
+                <th>Raz. Cuant.</th>
+                <th>Lect. Crítica</th>
+                <th>Inglés</th>
+                <th>Fecha</th>
+                <th>Detalle</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr th:each="r : ${resultados}">
+                <td style="font-size:11px;color:var(--text-muted)" th:text="${r.estudiante.numeroDocumento}"></td>
+                <td>
+                  <div style="font-weight:500;font-size:13px;" th:text="${r.estudiante.nombreCompleto}"></div>
+                </td>
+                <td style="font-size:12px;" th:text="${r.estudiante.facultad != null ? r.estudiante.facultad.nombre : '—'}"></td>
+                <td style="text-align:center;">
+                  <span class="badge"
+                    th:classappend="${r.nivelSaberPro == 'Nivel 4'} ? 'badge-success' : (${r.nivelSaberPro == 'Nivel 3'} ? 'badge-info' : (${r.nivelSaberPro == 'Nivel 2'} ? 'badge-warning' : 'badge-danger'))"
+                    th:text="${r.puntajeTotal}"></span>
+                </td>
+                <td style="font-size:12px;text-align:center;" th:text="${r.nivelSaberPro}"></td>
+                <td style="text-align:center;font-size:12px;" th:text="${r.comunicacionEscrita ?: '—'}"></td>
+                <td style="text-align:center;font-size:12px;" th:text="${r.razonamientoCuantitativo ?: '—'}"></td>
+                <td style="text-align:center;font-size:12px;" th:text="${r.lecturaCritica ?: '—'}"></td>
+                <td style="text-align:center;">
+                  <span style="font-size:12px;" th:text="${r.ingles ?: '—'}"></span>
+                  <span class="badge badge-neutral" style="margin-left:2px;font-size:10px;" th:text="${r.nivelInglesClasificado ?: ''}"></span>
+                </td>
+                <td style="font-size:11px;color:var(--text-muted);" th:text="${r.fechaRegistro}"></td>
+                <td style="text-align:center;">
+                  <!--
+                    FIX: Thymeleaf 3.1 bloquea Strings en th:onclick.
+                    Se usan atributos data-* para pasar los valores al JS.
+                  -->
+                  <button class="btn btn-outline" style="font-size:11px;padding:3px 10px;"
+                          th:attr="
+                            data-id=${r.id},
+                            data-nombre=${r.estudiante.nombreCompleto},
+                            data-ce=${r.comunicacionEscrita ?: 0},
+                            data-rq=${r.razonamientoCuantitativo ?: 0},
+                            data-lc=${r.lecturaCritica ?: 0},
+                            data-cc=${r.competenciasCiudadanas ?: 0},
+                            data-ing=${r.ingles ?: 0},
+                            data-fp=${r.formulacionProyectosIngenieria ?: 0},
+                            data-pc=${r.pensamientoCientificoMatematicas ?: 0},
+                            data-ds=${r.disenoSoftware ?: 0},
+                            data-total=${r.puntajeTotal ?: 0}"
+                          onclick="abrirDetalleDesdeBtn(this)">
+                    Ver
+                  </button>
+                </td>
+              </tr>
+              <tr th:if="${#lists.isEmpty(resultados)}">
+                <td colspan="11" style="text-align:center;color:var(--text-muted);padding:24px;">Sin resultados para el filtro seleccionado.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal Resultado Detallado -->
+<div id="modal-detalle" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:center;justify-content:center;">
+  <div style="background:var(--bg-surface);border-radius:12px;width:480px;max-width:95vw;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+    <div style="background:var(--uts-primary);padding:20px;text-align:center;color:white;">
+      <div style="font-size:22px;margin-bottom:4px;">👤</div>
+      <div style="font-weight:600;font-size:15px;">Resultados Detallados</div>
+      <div id="modal-nombre" style="font-size:13px;opacity:.85;margin-top:4px;"></div>
+    </div>
+    <div style="padding:20px;">
+      <div style="font-size:12px;font-weight:600;color:var(--text-muted);margin-bottom:10px;">Puntajes por Competencia</div>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead><tr style="background:var(--uts-primary);color:white;">
+          <th style="padding:8px;text-align:left;">Módulo / Competencia</th>
+          <th style="padding:8px;text-align:center;">Puntaje</th>
+        </tr></thead>
+        <tbody id="modal-tabla"></tbody>
+      </table>
+      <!-- Beneficio -->
+      <div id="modal-beneficio" style="margin-top:16px;background:var(--bg-muted);border-radius:8px;padding:14px;text-align:center;font-size:13px;"></div>
+    </div>
+    <div style="padding:12px 20px;border-top:1px solid var(--border-light);text-align:right;">
+      <button onclick="cerrarDetalle()" class="btn btn-outline" style="font-size:12px;">✕ Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Lee los data-* del botón y abre el modal — sin pasar Strings en th:onclick */
+function abrirDetalleDesdeBtn(btn) {
+  const nombre = btn.getAttribute('data-nombre');
+  const ce     = parseInt(btn.getAttribute('data-ce'))   || 0;
+  const rq     = parseInt(btn.getAttribute('data-rq'))   || 0;
+  const lc     = parseInt(btn.getAttribute('data-lc'))   || 0;
+  const cc     = parseInt(btn.getAttribute('data-cc'))   || 0;
+  const ing    = parseInt(btn.getAttribute('data-ing'))  || 0;
+  const fp     = parseInt(btn.getAttribute('data-fp'))   || 0;
+  const pc     = parseInt(btn.getAttribute('data-pc'))   || 0;
+  const ds     = parseInt(btn.getAttribute('data-ds'))   || 0;
+  const total  = parseInt(btn.getAttribute('data-total'))|| 0;
+  abrirDetalle(null, nombre, ce, rq, lc, cc, ing, fp, pc, ds, total);
+}
+
+function abrirDetalle(id, nombre, ce, rq, lc, cc, ing, fp, pc, ds, total) {
+  document.getElementById('modal-nombre').textContent = nombre;
+  const competencias = [
+    ['Comunicación Escrita', ce],
+    ['Razonamiento Cuantitativo', rq],
+    ['Lectura Crítica', lc],
+    ['Competencias Ciudadanas', cc],
+    ['Inglés', ing],
+    ['Formulación de Proyectos', fp],
+    ['Pensamiento Científico', pc],
+    ['Diseño de Software', ds]
+  ];
+  let tbody = '';
+  competencias.forEach(([nombre, valor]) => {
+    tbody += `<tr style="border-bottom:1px solid var(--border-light)">
+      <td style="padding:7px 8px;">${nombre}</td>
+      <td style="padding:7px 8px;text-align:center;font-weight:600;color:var(--uts-primary);">${valor}</td>
+    </tr>`;
+  });
+  document.getElementById('modal-tabla').innerHTML = tbody;
+
+  // Beneficio
+  let beneficio = '';
+  const p = parseInt(total);
+  if (p >= 241) {
+    beneficio = '<div style="color:#2d6a2d;font-weight:600;">🏆 Exoneración nota 5.0 + Beca 100% — Puntaje superior a 241</div>' +
+      '<div style="display:flex;gap:20px;justify-content:center;margin-top:10px;">' +
+      '<div><div style="font-size:11px;color:var(--text-muted)">NOTA TRABAJO DE GRADO</div><div style="font-weight:700">5.0</div></div>' +
+      '<div><div style="font-size:11px;color:var(--text-muted)">BECA DERECHOS DE GRADO</div><div style="font-weight:700">100%</div></div></div>';
+  } else if (p >= 200) {
+    beneficio = '<div style="color:#2d6a2d;font-weight:600;">✅ Exonerado trabajo de grado (nota 4.5)</div>';
+  } else if (p >= 160) {
+    beneficio = '<div style="color:#856404;font-weight:600;">📋 Descuento en derechos de grado</div>';
+  } else {
+    beneficio = '<div style="color:var(--text-muted);">Sin beneficio por puntaje</div>';
+  }
+  document.getElementById('modal-beneficio').innerHTML = beneficio;
+  document.getElementById('modal-detalle').style.display = 'flex';
+}
+function cerrarDetalle() {
+  document.getElementById('modal-detalle').style.display = 'none';
+}
+</script>
+</body>
+</html>
