@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cargar Resultado Saber Pro | Coordinador</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"/>
+  <style>
+    .seccion-titulo {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin: 24px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .puntaje-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .nivel-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--uts-blue-dim);
+      color: var(--uts-blue);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .preview-puntaje {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .preview-num {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--uts-blue);
+      font-family: 'Syne', sans-serif;
+    }
+    .preview-label { font-size: 11px; color: var(--text-muted); }
+    .preview-nivel {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: var(--uts-blue-dim);
+      color: var(--uts-blue);
+    }
+  </style>
+</head>
+<body>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">UTS</div>
+      <div class="sidebar-brand"><strong>Saber Pro</strong><span>Sistema de Gestión</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Principal</div>
+      <a href="/coordinador/dashboard" class="nav-item">Dashboard</a>
+      <div class="nav-section-label">Estudiantes</div>
+      <a href="/coordinador/estudiantes" class="nav-item">Gestionar Estudiantes</a>
+      <div class="nav-section-label">Resultados</div>
+      <a href="/coordinador/resultados/nuevo" class="nav-item active">Cargar Resultado</a>
+      <div class="nav-section-label">Informes</div>
+      <a href="/coordinador/informes" class="nav-item">Informe General</a>
+      <a href="/coordinador/informes/detallado" class="nav-item">Informe Detallado</a>
+      <a href="/coordinador/informes/unico" class="nav-item">Informe por Cédula</a>
+      <a href="/coordinador/informes/beneficios" class="nav-item">Informe de Beneficios</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <div class="user-avatar" th:text="${#strings.substring(usuario.username,0,2).toUpperCase()}">CO</div>
+        <div class="user-info">
+          <div class="user-name" th:text="${usuario.username}">coord</div>
+          <div class="user-role">Coordinador</div>
+        </div>
+      </div>
+      <a href="/logout" class="btn-logout">Cerrar Sesión</a>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Cargar Resultado Saber Pro</div>
+        <div class="topbar-subtitle">Registro manual de puntajes por competencia</div>
+      </div>
+      <a href="/coordinador/estudiantes" class="btn btn-outline btn-sm">← Volver a Estudiantes</a>
+    </div>
+
+    <div class="page-content">
+
+      <div class="alert alert-danger" th:if="${error}" th:text="${error}"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Nuevo Resultado</span>
+          <span class="badge badge-info">Formulario de registro</span>
+        </div>
+
+        <form th:action="@{/coordinador/resultados/guardar}" method="post" id="formResultado">
+
+          <!-- SELECCIÓN DE ESTUDIANTE -->
+          <div class="seccion-titulo">1. Estudiante</div>
+          <div class="grid-2" style="gap:14px;">
+            <div class="form-group">
+              <label class="form-label">Estudiante *</label>
+              <select name="estudianteId" class="form-select" required id="selectEstudiante">
+                <option value="">— Selecciona un estudiante —</option>
+                <option th:each="est : ${estudiantes}"
+                        th:value="${est.id}"
+                        th:text="${est.nombreCompleto + ' | ' + est.numeroDocumento}"
+                        th:selected="${est.id == estudianteIdSeleccionado}">
+                </option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">N° Registro Icfes</label>
+              <input type="text" name="numeroRegistro" class="form-control"
+                     placeholder="Ej: SP-2024-001234"/>
+            </div>
+          </div>
+
+          <!-- PUNTAJE GLOBAL -->
+          <div class="seccion-titulo">2. Puntaje global</div>
+
+          <div class="preview-puntaje" id="previewContainer">
+            <div>
+              <div class="preview-label">Puntaje total ingresado</div>
+              <div class="preview-num" id="previewNum">—</div>
+            </div>
+            <div class="preview-nivel" id="previewNivel">Nivel —</div>
+          </div>
+
+          <div class="grid-2" style="gap:14px; margin-bottom:8px;">
+            <div class="form-group">
+              <label class="form-label">Puntaje Total *</label>
+              <input type="number" name="puntajeTotal" class="form-control"
+                     min="0" max="300" placeholder="Ej: 175" required
+                     oninput="actualizarPreview(this.value)"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Estado</label>
+              <select name="estado" class="form-select">
+                <option value="ACTIVO">ACTIVO</option>
+                <option value="ANULADO">ANULADO</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- COMPETENCIAS GENÉRICAS -->
+          <div class="seccion-titulo">3. Competencias genéricas</div>
+          <div class="puntaje-grid">
+            <div class="form-group">
+              <label class="form-label">Comunicación Escrita</label>
+              <input type="number" name="comunicacionEscrita" class="form-control" min="0" max="300" placeholder="0"/>
+              <input type="hidden" name="comunicacionEscritaNivel" value="MEDIO"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Razonamiento Cuantitativo</label>
+              <input type="number" name="razonamientoCuantitativo" class="form-control" min="0" max="300" placeholder="0"/>
+              <input type="hidden" name="razonamientoCuantitativoNivel" value="MEDIO"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Lectura Crítica</label>
+              <input type="number" name="lecturaCritica" class="form-control" min="0" max="300" placeholder="0"/>
+              <input type="hidden" name="lecturaCriticaNivel" value="MEDIO"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Competencias Ciudadanas</label>
+              <input type="number" name="competenciasCiudadanas" class="form-control" min="0" max="300" placeholder="0"/>
+              <input type="hidden" name="competenciasCiudadanasNivel" value="MEDIO"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Inglés</label>
+              <input type="number" name="ingles" class="form-control" min="0" max="300" placeholder="0"/>
+              <input type="hidden" name="inglesNivel" value="MEDIO"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nivel Inglés (A1–C1)</label>
+              <select name="nivelInglesClasificado" class="form-select">
+                <option value="">—</option>
+                <option value="A1">A1</option>
+                <option value="A2">A2</option>
+                <option value="B1">B1</option>
+                <option value="B2">B2</option>
+                <option value="C1">C1</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- COMPETENCIAS ESPECÍFICAS -->
+          <div class="seccion-titulo">4. Competencias específicas (Ingeniería)</div>
+          <div class="puntaje-grid">
+            <div class="form-group">
+              <label class="form-label">Formulación Proyectos Ing.</label>
+              <input type="number" name="formulacionProyectosIngenieria" class="form-control" min="0" max="300" placeholder="0"/>
+              <input type="hidden" name="formulacionProyectosIngenieriaNivel" value="MEDIO"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Pensamiento Científico Mat.</label>
+              <input type="number" name="pensamientoCientificoMatematicas" class="form-control" min="0" max="300" placeholder="0"/>
+              <input type="hidden" name="pensamientoCientificoMatematicasNivel" value="MEDIO"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Diseño de Software</label>
+              <input type="number" name="disenoSoftware" class="form-control" min="0" max="300" placeholder="0"/>
+              <input type="hidden" name="disenoSoftwareNivel" value="MEDIO"/>
+            </div>
+          </div>
+
+          <!-- BOTONES -->
+          <div style="display:flex;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid var(--border);">
+            <button type="submit" class="btn btn-primary" style="flex:1;justify-content:center;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              Guardar Resultado
+            </button>
+            <a href="/coordinador/estudiantes" class="btn btn-outline" style="flex:1;justify-content:center;">
+              Cancelar
+            </a>
+          </div>
+
+        </form>
+      </div>
+
+      <!-- INFO de niveles -->
+      <div class="card" style="margin-top:16px;">
+        <div class="card-header"><span class="card-title">Referencia de niveles y beneficios</span></div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;">
+          <div style="background:var(--surface-2);border-radius:8px;padding:14px;text-align:center;">
+            <div style="font-size:22px;font-weight:800;color:var(--uts-blue);">≥ 241</div>
+            <div style="font-size:11px;font-weight:700;margin:4px 0;color:var(--text-primary);">Beca Completa</div>
+            <div style="font-size:11px;color:var(--text-muted);">Nivel 4</div>
+          </div>
+          <div style="background:var(--surface-2);border-radius:8px;padding:14px;text-align:center;">
+            <div style="font-size:22px;font-weight:800;color:#22c55e;">200–240</div>
+            <div style="font-size:11px;font-weight:700;margin:4px 0;color:var(--text-primary);">Exoneración</div>
+            <div style="font-size:11px;color:var(--text-muted);">Nivel 4</div>
+          </div>
+          <div style="background:var(--surface-2);border-radius:8px;padding:14px;text-align:center;">
+            <div style="font-size:22px;font-weight:800;color:#f59e0b;">160–199</div>
+            <div style="font-size:11px;font-weight:700;margin:4px 0;color:var(--text-primary);">Descuento</div>
+            <div style="font-size:11px;color:var(--text-muted);">Nivel 3</div>
+          </div>
+          <div style="background:var(--surface-2);border-radius:8px;padding:14px;text-align:center;">
+            <div style="font-size:22px;font-weight:800;color:var(--text-muted);">&lt; 160</div>
+            <div style="font-size:11px;font-weight:700;margin:4px 0;color:var(--text-primary);">Sin beneficio</div>
+            <div style="font-size:11px;color:var(--text-muted);">Nivel 1–2</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+function actualizarPreview(val) {
+  const num = parseInt(val);
+  const preview = document.getElementById('previewNum');
+  const nivel   = document.getElementById('previewNivel');
+  if (isNaN(num) || val === '') {
+    preview.textContent = '—';
+    nivel.textContent   = 'Nivel —';
+    nivel.style.background = 'var(--surface-2)';
+    nivel.style.color      = 'var(--text-muted)';
+    return;
+  }
+  preview.textContent = num;
+  if      (num >= 241) { nivel.textContent = 'Nivel 4 — Beca Completa';  nivel.style.background='rgba(59,130,246,0.15)'; nivel.style.color='var(--uts-blue)'; }
+  else if (num >= 200) { nivel.textContent = 'Nivel 4 — Exoneración';    nivel.style.background='rgba(34,197,94,0.15)';  nivel.style.color='#16a34a'; }
+  else if (num >= 160) { nivel.textContent = 'Nivel 3 — Descuento';      nivel.style.background='rgba(245,158,11,0.15)'; nivel.style.color='#d97706'; }
+  else if (num >= 121) { nivel.textContent = 'Nivel 2';                   nivel.style.background='var(--surface-2)';     nivel.style.color='var(--text-secondary)'; }
+  else                  { nivel.textContent = 'Nivel 1';                   nivel.style.background='rgba(239,68,68,0.1)';  nivel.style.color='#dc2626'; }
+}
+</script>
+</body>
+</html>

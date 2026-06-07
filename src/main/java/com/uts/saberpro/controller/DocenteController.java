@@ -7,6 +7,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -39,20 +40,34 @@ public class DocenteController {
             .ifPresent(u -> model.addAttribute("usuario", u));
     }
 
+    /** Convierte puntajeTotal (String) a int de forma segura */
+    private int parsePuntaje(String puntajeTotal) {
+        if (puntajeTotal == null || puntajeTotal.isBlank()) return 0;
+        try { return Integer.parseInt(puntajeTotal.trim()); }
+        catch (NumberFormatException e) { return 0; }
+    }
+
+    // ── Dashboard ─────────────────────────────────────────────
     @GetMapping("/dashboard")
     @Transactional
     public String dashboard(Model model, Authentication auth) {
         addBase(model, auth);
         Docente docente = getDocenteActual(auth);
         model.addAttribute("docente", docente);
-        Long fid = (docente != null && docente.getFacultad() != null) ? docente.getFacultad().getId() : null;
-        long totalEst = fid != null ? estudianteRepo.findByFacultadId(fid).size() : estudianteRepo.count();
-        long totalRes = fid != null ? resultadoRepo.findByEstudianteFacultadId(fid).size() : resultadoRepo.count();
+        Long fid = (docente != null && docente.getFacultad() != null)
+            ? docente.getFacultad().getId() : null;
+        long totalEst = fid != null
+            ? estudianteRepo.findByFacultadId(fid).size()
+            : estudianteRepo.count();
+        long totalRes = fid != null
+            ? resultadoRepo.findByEstudianteFacultadId(fid).size()
+            : resultadoRepo.count();
         model.addAttribute("totalEstudiantes", totalEst);
         model.addAttribute("totalResultados",  totalRes);
         return "docente/dashboard";
     }
 
+    // ── Consultas ─────────────────────────────────────────────
     @GetMapping("/consultas")
     @Transactional
     public String consultas(@RequestParam(name = "facultadId", required = false) Long fid,
@@ -71,13 +86,15 @@ public class DocenteController {
         return "docente/consultas";
     }
 
+    // ── Informe general ───────────────────────────────────────
     @GetMapping("/informes")
     @Transactional
     public String informes(Model model, Authentication auth) {
         addBase(model, auth);
         Docente docente = getDocenteActual(auth);
         model.addAttribute("docente", docente);
-        Long fid = (docente != null && docente.getFacultad() != null) ? docente.getFacultad().getId() : null;
+        Long fid = (docente != null && docente.getFacultad() != null)
+            ? docente.getFacultad().getId() : null;
         List<ResultadoSaberPro> resultados = fid != null
             ? resultadoRepo.findByEstudianteFacultadId(fid)
             : resultadoRepo.findAll();
@@ -85,39 +102,107 @@ public class DocenteController {
         return "docente/informes";
     }
 
-    // ── FIX 1: ahora retorna el template dedicado "docente/informe-beneficios"
+    // ── Informe beneficios ────────────────────────────────────
     @GetMapping("/beneficios")
     @Transactional
     public String beneficios(Model model, Authentication auth) {
         addBase(model, auth);
         Docente docente = getDocenteActual(auth);
         model.addAttribute("docente", docente);
-        Long fid = (docente != null && docente.getFacultad() != null) ? docente.getFacultad().getId() : null;
+        Long fid = (docente != null && docente.getFacultad() != null)
+            ? docente.getFacultad().getId() : null;
+
         List<ResultadoSaberPro> todos = fid != null
             ? resultadoRepo.findByEstudianteFacultadId(fid)
             : resultadoRepo.findAll();
-        List<ResultadoSaberPro> conBeneficio = todos.stream()
-            .filter(r -> { try { return Integer.parseInt(r.getPuntajeTotal()) >= 160; } catch (Exception e) { return false; } })
+
+        // Filtrar >= 160 y calcular puntaje como Integer en Java (no en Thymeleaf)
+        List<ResultadoBeneficioDTO> conBeneficio = todos.stream()
+            .filter(r -> parsePuntaje(r.getPuntajeTotal()) >= 160)
+            .map(r -> {
+                int p = parsePuntaje(r.getPuntajeTotal());
+                String beneficio;
+                String nivelLabel;
+                String nivelCss;
+                if (p >= 241) {
+                    beneficio  = "Exoneración nota 5.0 + Beca 100%";
+                    nivelLabel = "Nivel 4 ★"; nivelCss = "nivel-4";
+                } else if (p >= 200) {
+                    beneficio  = "Exoneración del Trabajo de Grado (nota 5.0)";
+                    nivelLabel = "Nivel 4";   nivelCss = "nivel-4";
+                } else {
+                    beneficio  = "Exoneración del Trabajo de Grado (nota 4.5)";
+                    nivelLabel = "Nivel 3";   nivelCss = "nivel-3";
+                }
+                return new ResultadoBeneficioDTO(r, p, nivelLabel, nivelCss, beneficio);
+            })
             .collect(Collectors.toList());
+
         model.addAttribute("resultados", conBeneficio);
-        return "docente/informe-beneficios"; // FIX: antes devolvía "docente/informes"
+        return "docente/informe-beneficios";
     }
 
-    // ── FIX 2: endpoint nuevo para la resolución de beneficios del docente
+    // ── Resolución de beneficios ──────────────────────────────
     @GetMapping("/resolucion")
     @Transactional
     public String resolucion(Model model, Authentication auth) {
         addBase(model, auth);
         Docente docente = getDocenteActual(auth);
         model.addAttribute("docente", docente);
-        Long fid = (docente != null && docente.getFacultad() != null) ? docente.getFacultad().getId() : null;
+        Long fid = (docente != null && docente.getFacultad() != null)
+            ? docente.getFacultad().getId() : null;
+
         List<ResultadoSaberPro> todos = fid != null
             ? resultadoRepo.findByEstudianteFacultadId(fid)
             : resultadoRepo.findAll();
-        List<ResultadoSaberPro> conBeneficio = todos.stream()
-            .filter(r -> { try { return Integer.parseInt(r.getPuntajeTotal()) >= 160; } catch (Exception e) { return false; } })
+
+        List<ResultadoBeneficioDTO> conBeneficio = todos.stream()
+            .filter(r -> parsePuntaje(r.getPuntajeTotal()) >= 160)
+            .map(r -> {
+                int p = parsePuntaje(r.getPuntajeTotal());
+                String beneficio;
+                String nivelLabel;
+                String nivelCss;
+                if (p >= 241) {
+                    beneficio  = "Exoneración nota 5.0 + Beca 100% derechos de grado";
+                    nivelLabel = "Nivel 4 ★"; nivelCss = "nivel-4";
+                } else if (p >= 200) {
+                    beneficio  = "Exoneración del Trabajo de Grado (nota 5.0)";
+                    nivelLabel = "Nivel 4";   nivelCss = "nivel-4";
+                } else {
+                    beneficio  = "Exoneración del Trabajo de Grado (nota 4.5)";
+                    nivelLabel = "Nivel 3";   nivelCss = "nivel-3";
+                }
+                return new ResultadoBeneficioDTO(r, p, nivelLabel, nivelCss, beneficio);
+            })
             .collect(Collectors.toList());
+
         model.addAttribute("resultados", conBeneficio);
         return "docente/resolucion-beneficios";
+    }
+
+    // ── DTO interno ───────────────────────────────────────────
+    /** Wrapper que expone puntaje como int y beneficio calculado en Java */
+    public static class ResultadoBeneficioDTO {
+        private final ResultadoSaberPro resultado;
+        private final int    puntaje;
+        private final String nivelLabel;
+        private final String nivelCss;
+        private final String beneficio;
+
+        public ResultadoBeneficioDTO(ResultadoSaberPro r, int p,
+                                      String nivelLabel, String nivelCss, String beneficio) {
+            this.resultado  = r;
+            this.puntaje    = p;
+            this.nivelLabel = nivelLabel;
+            this.nivelCss   = nivelCss;
+            this.beneficio  = beneficio;
+        }
+
+        public ResultadoSaberPro getResultado()  { return resultado; }
+        public int               getPuntaje()    { return puntaje; }
+        public String            getNivelLabel() { return nivelLabel; }
+        public String            getNivelCss()   { return nivelCss; }
+        public String            getBeneficio()  { return beneficio; }
     }
 }

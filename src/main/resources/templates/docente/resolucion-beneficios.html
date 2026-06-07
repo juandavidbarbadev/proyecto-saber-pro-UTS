@@ -16,9 +16,10 @@
     .firma-bloque { margin-top:48px; display:flex; justify-content:space-between; font-size:12px; color:var(--text-secondary); }
     .firma-linea { border-top:1px solid #ccc; width:220px; padding-top:6px; margin-top:40px; }
     @media print {
-      .sidebar, .topbar, .btn, .btn-outline, .btn-primary { display:none !important; }
+      .sidebar, .topbar, .no-print { display:none !important; }
       .main-content { margin:0 !important; }
       .app-layout { display:block !important; }
+      .articulo { background:#f5f5f5 !important; }
     }
   </style>
 </head>
@@ -31,13 +32,13 @@
     </div>
     <nav class="sidebar-nav">
       <div class="nav-section-label">Principal</div>
-      <a href="/docente/dashboard"   class="nav-item">Dashboard</a>
+      <a href="/docente/dashboard"  class="nav-item">Dashboard</a>
       <div class="nav-section-label">Consultas</div>
-      <a href="/docente/consultas"   class="nav-item">Consultar Resultados</a>
+      <a href="/docente/consultas"  class="nav-item">Consultar Resultados</a>
       <div class="nav-section-label">Informes</div>
-      <a href="/docente/informes"    class="nav-item">Informe General</a>
-      <a href="/docente/beneficios"  class="nav-item">Informe de Beneficios</a>
-      <a href="/docente/resolucion"  class="nav-item active">Resolución de Beneficios</a>
+      <a href="/docente/informes"   class="nav-item">Informe General</a>
+      <a href="/docente/beneficios" class="nav-item">Informe de Beneficios</a>
+      <a href="/docente/resolucion" class="nav-item active">Resolución de Beneficios</a>
     </nav>
     <div class="sidebar-footer">
       <div class="user-badge">
@@ -52,29 +53,27 @@
   </aside>
 
   <main class="main-content">
-    <div class="topbar">
+    <div class="topbar no-print">
       <div>
         <div class="topbar-title">Resolución de Beneficios</div>
         <div class="topbar-subtitle">Documento oficial de exoneración Saber Pro</div>
       </div>
       <div style="display:flex;gap:8px;">
-        <a href="/docente/beneficios" class="btn btn-outline" style="font-size:12px;">← Informe de Beneficios</a>
-        <button onclick="window.print()" class="btn btn-primary" style="font-size:12px;">🖨 Imprimir Resolución</button>
+        <a href="/docente/beneficios" class="btn btn-outline btn-sm">← Informe de Beneficios</a>
+        <button onclick="window.print()" class="btn btn-primary btn-sm">🖨 Imprimir Resolución</button>
       </div>
     </div>
-    <div class="page-content">
 
+    <div class="page-content">
       <div class="card" style="padding:0;overflow:hidden;">
         <div class="resolucion-header">
           <div class="inst">Universidad de Tecnología y Ciencias — UTS</div>
           <div class="titulo-res">RESOLUCIÓN DE BENEFICIOS ACADÉMICOS</div>
           <div class="subtitulo-res"
-               th:text="${docente != null and docente.facultad != null}
-                 ? 'Facultad: ' + ${docente.facultad.nombre}
-                 : 'Resolución General — Todas las Facultades'">Resolución General</div>
-          <div style="margin-top:10px;font-size:12px;opacity:.7;">
-            Exámenes Saber Pro — Tecnología e Ingeniería
+               th:text="${docente != null and docente.facultad != null} ? 'Facultad: ' + ${docente.facultad.nombre} : 'Resolución General'">
+            Resolución General
           </div>
+          <div style="margin-top:10px;font-size:12px;opacity:.7;">Exámenes Saber Pro — Tecnología e Ingeniería</div>
         </div>
 
         <div style="padding:24px 28px;">
@@ -82,33 +81,30 @@
           <div class="articulo">
             <div class="articulo-num">Artículo 1 — Objeto</div>
             <div class="articulo-texto">
-              La presente resolución tiene por objeto reconocer los beneficios académicos
-              a los estudiantes que obtuvieron resultados sobresalientes en los Exámenes
-              de Estado de Calidad de la Educación Superior — Saber Pro, conforme a lo
-              establecido en el reglamento institucional de la UTS.
+              La presente resolución tiene por objeto reconocer los beneficios académicos a los estudiantes
+              que obtuvieron resultados sobresalientes en los Exámenes de Estado de Calidad de la Educación
+              Superior — Saber Pro, conforme a lo establecido en el reglamento institucional de la UTS.
             </div>
           </div>
 
           <div class="articulo">
             <div class="articulo-num">Artículo 2 — Criterios de Beneficio</div>
             <div class="articulo-texto">
-              Se otorga <strong>exoneración del Trabajo de Grado con nota 4.5</strong>
-              a estudiantes con puntaje global ≥ 160 (Nivel 3 o superior).<br/>
-              Se otorga <strong>exoneración con nota 5.0 más Beca del 100% de derechos de grado</strong>
-              a estudiantes con puntaje global ≥ 241 (Nivel 4).
+              Se otorga <strong>exoneración del Trabajo de Grado con nota 4.5</strong> a estudiantes con puntaje global ≥ 160 (Nivel 3).<br/>
+              Se otorga <strong>exoneración con nota 5.0</strong> a estudiantes con puntaje global ≥ 200 (Nivel 4).<br/>
+              Se otorga <strong>exoneración nota 5.0 más Beca del 100% de derechos de grado</strong> a estudiantes con puntaje global ≥ 241 (Nivel 4 sobresaliente).
             </div>
           </div>
 
           <div class="articulo" style="margin-bottom:24px;">
             <div class="articulo-num">Artículo 3 — Beneficiarios</div>
             <div class="articulo-texto">
-              Los siguientes estudiantes han sido identificados como beneficiarios según
-              los resultados registrados en el sistema:
+              Los siguientes estudiantes han sido identificados como beneficiarios según los resultados registrados en el sistema:
             </div>
           </div>
 
           <div style="overflow-x:auto;">
-            <table class="data-table">
+            <table>
               <thead>
                 <tr>
                   <th>#</th>
@@ -121,31 +117,21 @@
                 </tr>
               </thead>
               <tbody>
+                <!-- r es ResultadoBeneficioDTO — todos los valores vienen calculados desde Java -->
                 <tr th:each="r, stat : ${resultados}">
                   <td th:text="${stat.count}" style="color:var(--text-muted);font-size:12px;"></td>
-                  <td style="font-size:12px;" th:text="${r.estudiante.numeroDocumento}"></td>
-                  <td style="font-weight:500;" th:text="${r.estudiante.nombreCompleto}"></td>
-                  <td style="font-size:12px;" th:text="${r.estudiante.facultad != null ? r.estudiante.facultad.nombre : '—'}"></td>
-                  <td style="font-weight:700;color:#1a3a5c;text-align:center;" th:text="${r.puntajeTotal}"></td>
+                  <td style="font-size:12px;" th:text="${r.resultado.estudiante.numeroDocumento}"></td>
+                  <td style="font-weight:500;" th:text="${r.resultado.estudiante.nombreCompleto}"></td>
+                  <td style="font-size:12px;" th:text="${r.resultado.estudiante.facultad != null ? r.resultado.estudiante.facultad.nombre : '—'}"></td>
+                  <td style="font-weight:700;color:#1a3a5c;text-align:center;" th:text="${r.puntaje}"></td>
                   <td style="text-align:center;">
-                    <span class="badge"
-                      th:classappend="${r.nivelSaberPro == '4'} ? 'badge-success' : 'badge-info'"
-                      th:text="'Nivel ' + ${r.nivelSaberPro}"></span>
+                    <span class="badge" th:classappend="${r.nivelCss}" th:text="${r.nivelLabel}"></span>
                   </td>
-                  <td>
-                    <span th:if="${T(Integer).parseInt(r.puntajeTotal) >= 241}"
-                          style="color:#2d6a2d;font-size:12px;font-weight:500;">
-                      Exoneración nota 5.0 + Beca 100% derechos de grado
-                    </span>
-                    <span th:if="${T(Integer).parseInt(r.puntajeTotal) >= 160 and T(Integer).parseInt(r.puntajeTotal) < 241}"
-                          style="color:#1a3a5c;font-size:12px;font-weight:500;">
-                      Exonerado de Trabajo de Grado (nota 4.5)
-                    </span>
-                  </td>
+                  <td style="font-size:12px;font-weight:500;" th:text="${r.beneficio}"></td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(resultados)}">
-                  <td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">
-                    No hay estudiantes con beneficios registrados.
+                  <td colspan="7">
+                    <div class="empty-state"><p>No hay estudiantes con beneficios registrados.</p></div>
                   </td>
                 </tr>
               </tbody>
@@ -164,7 +150,6 @@
 
         </div>
       </div>
-
     </div>
   </main>
 </div>

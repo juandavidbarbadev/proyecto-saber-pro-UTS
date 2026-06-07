@@ -42,6 +42,19 @@ public class EstudianteController {
         model.addAttribute("estudiante", e);
     }
 
+    /** Calcula y añade los booleanos de beneficio al model a partir del último resultado */
+    private void addBeneficios(Model model, ResultadoSaberPro r) {
+        int puntaje = 0;
+        try { puntaje = Integer.parseInt(r.getPuntajeTotal()); }
+        catch (NumberFormatException ignored) {}
+        model.addAttribute("ultimoResultado",  r);
+        model.addAttribute("tieneBecaCompleta", puntaje >= 241);
+        model.addAttribute("tieneExoneracion",  puntaje >= 200);
+        model.addAttribute("tieneDescuento",    puntaje >= 160);
+        model.addAttribute("puntajeNumerico",   puntaje);
+    }
+
+    // ── Dashboard ─────────────────────────────────────────────
     @GetMapping("/dashboard")
     @Transactional
     public String dashboard(Model model, Authentication auth) {
@@ -49,11 +62,12 @@ public class EstudianteController {
         addBase(model, auth, e);
         if (e != null) {
             resultadoRepo.findFirstByEstudianteIdOrderByFechaRegistroDesc(e.getId())
-                .ifPresent(r -> model.addAttribute("ultimoResultado", r));
+                .ifPresent(r -> addBeneficios(model, r));
         }
         return "estudiante/dashboard";
     }
 
+    // ── Perfil ────────────────────────────────────────────────
     @GetMapping("/perfil")
     @Transactional
     public String perfil(Model model, Authentication auth) {
@@ -61,6 +75,7 @@ public class EstudianteController {
         return "estudiante/perfil";
     }
 
+    // ── Resultados ────────────────────────────────────────────
     @GetMapping("/resultados")
     @Transactional
     public String resultados(Model model, Authentication auth) {
@@ -75,6 +90,7 @@ public class EstudianteController {
         return "estudiante/resultados";
     }
 
+    // ── Beneficios ────────────────────────────────────────────
     @GetMapping("/beneficios")
     @Transactional
     public String beneficios(Model model, Authentication auth) {
@@ -82,40 +98,34 @@ public class EstudianteController {
         addBase(model, auth, e);
         if (e != null) {
             resultadoRepo.findFirstByEstudianteIdOrderByFechaRegistroDesc(e.getId())
-                .ifPresent(r -> {
-                    model.addAttribute("ultimoResultado", r);
-
-                    // FIX: Thymeleaf 3.1 bloquea T(Integer).parseInt() en templates.
-                    // Se calcula aquí en el controlador y se pasan booleanos simples.
-                    int puntaje = 0;
-                    try {
-                        puntaje = Integer.parseInt(r.getPuntajeTotal());
-                    } catch (NumberFormatException ignored) {}
-
-                    model.addAttribute("tieneBecaCompleta",   puntaje >= 241);
-                    model.addAttribute("tieneExoneracion",    puntaje >= 200);
-                    model.addAttribute("tieneDescuento",      puntaje >= 160);
-                    model.addAttribute("puntajeNumerico",     puntaje);
-                });
+                .ifPresent(r -> addBeneficios(model, r));
         }
         return "estudiante/beneficios";
     }
 
+    // ── Subir comprobante ─────────────────────────────────────
     @PostMapping("/pago/cargar")
     @Transactional
     public String cargarPago(@RequestParam("archivo") MultipartFile archivo,
                               Authentication auth, RedirectAttributes ra) {
         Estudiante e = getEstudianteActual(auth);
-        if (e == null) { ra.addFlashAttribute("error", "Estudiante no encontrado."); return "redirect:/estudiante/dashboard"; }
-        if (archivo.isEmpty()) { ra.addFlashAttribute("error", "Selecciona un archivo."); return "redirect:/estudiante/dashboard"; }
+        if (e == null) {
+            ra.addFlashAttribute("error", "Estudiante no encontrado.");
+            return "redirect:/estudiante/dashboard";
+        }
+        if (archivo.isEmpty()) {
+            ra.addFlashAttribute("error", "Selecciona un archivo.");
+            return "redirect:/estudiante/dashboard";
+        }
         try {
             Path uploadPath = Paths.get(UPLOAD_DIR);
             if (!Files.exists(uploadPath)) Files.createDirectories(uploadPath);
-            String filename = e.getNumeroDocumento() + "_" + System.currentTimeMillis() + "_" + archivo.getOriginalFilename();
+            String filename = e.getNumeroDocumento() + "_" + System.currentTimeMillis()
+                              + "_" + archivo.getOriginalFilename();
             archivo.transferTo(uploadPath.resolve(filename).toFile());
             e.setPagoUrl(UPLOAD_DIR + filename);
             estudianteRepo.save(e);
-            ra.addFlashAttribute("mensaje", "Comprobante cargado correctamente.");
+            ra.addFlashAttribute("mensaje", "Comprobante cargado correctamente. La coordinación lo revisará pronto.");
         } catch (IOException ex) {
             ra.addFlashAttribute("error", "Error al subir el archivo: " + ex.getMessage());
         }

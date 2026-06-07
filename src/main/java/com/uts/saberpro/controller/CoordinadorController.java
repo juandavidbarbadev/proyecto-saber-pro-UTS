@@ -3,9 +3,11 @@ package com.uts.saberpro.controller;
 import com.uts.saberpro.entity.*;
 import com.uts.saberpro.repository.*;
 import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -43,11 +45,11 @@ public class CoordinadorController {
         addUsuario(model, auth);
         long total  = estudianteRepo.count();
         long conRes = resultadoRepo.count();
-        long sinRes = total - conRes;
+        long sinRes = Math.max(total - conRes, 0);
         model.addAttribute("totalEstudiantes", total);
         model.addAttribute("aprobados",        estudianteRepo.countByAprobadoSaberProTrue());
         model.addAttribute("totalResultados",  conRes);
-        model.addAttribute("sinResultados",    Math.max(sinRes, 0));
+        model.addAttribute("sinResultados",    sinRes);
         return "coordinador/dashboard";
     }
 
@@ -69,15 +71,23 @@ public class CoordinadorController {
     public String guardarEstudiante(@ModelAttribute Estudiante estudiante,
                                     @RequestParam(name = "facultadId", required = false) Long facultadId,
                                     RedirectAttributes ra) {
+        // Validación mínima
+        if (estudiante.getNumeroDocumento() == null || estudiante.getNumeroDocumento().isBlank()) {
+            ra.addFlashAttribute("error", "El número de documento es obligatorio.");
+            return "redirect:/coordinador/estudiantes";
+        }
+        if (estudiante.getPrimerNombre() == null || estudiante.getPrimerNombre().isBlank()) {
+            ra.addFlashAttribute("error", "El primer nombre es obligatorio.");
+            return "redirect:/coordinador/estudiantes";
+        }
+
         if (facultadId != null)
             facultadRepo.findById(facultadId).ifPresent(estudiante::setFacultad);
 
         boolean esNuevo = (estudiante.getId() == null);
         Estudiante guardado = estudianteRepo.save(estudiante);
 
-        // FIX: Al crear un estudiante nuevo, crear automáticamente su usuario de login.
-        // Usuario  = su email
-        // Password = su número de documento (igual que los del seed)
+        // Crear usuario de login automáticamente al registrar estudiante nuevo
         if (esNuevo && guardado.getEmail() != null && !guardado.getEmail().isBlank()) {
             boolean yaExiste = usuarioRepo.findByUsername(guardado.getEmail()).isPresent();
             if (!yaExiste) {
@@ -91,10 +101,13 @@ public class CoordinadorController {
             }
         }
 
-        ra.addFlashAttribute("mensaje",
-            esNuevo
-                ? "Estudiante creado. Usuario: " + guardado.getEmail() + " / Contraseña: " + guardado.getNumeroDocumento()
-                : "Estudiante actualizado correctamente.");
+        if (esNuevo) {
+            ra.addFlashAttribute("mensaje",
+                "Estudiante registrado: " + guardado.getNombreCompleto() +
+                " — acceso: " + guardado.getEmail() + " / " + guardado.getNumeroDocumento());
+        } else {
+            ra.addFlashAttribute("mensaje", "Estudiante actualizado correctamente.");
+        }
         return "redirect:/coordinador/estudiantes";
     }
 
@@ -111,7 +124,6 @@ public class CoordinadorController {
     @GetMapping("/estudiantes/eliminar/{id}")
     @Transactional
     public String eliminarEstudiante(@PathVariable Long id, RedirectAttributes ra) {
-        // También eliminar el usuario de login asociado
         estudianteRepo.findById(id).ifPresent(e -> {
             if (e.getEmail() != null) {
                 usuarioRepo.findByUsername(e.getEmail())
@@ -156,6 +168,17 @@ public class CoordinadorController {
         model.addAttribute("resultados",       resultados);
         model.addAttribute("totalEstudiantes", estudianteRepo.count());
         model.addAttribute("aprobados",        estudianteRepo.countByAprobadoSaberProTrue());
+
+        // Estadísticas para gráfica de barras del informe
+        long nivel1 = resultados.stream().filter(r -> "1".equals(r.getNivelSaberPro())).count();
+        long nivel2 = resultados.stream().filter(r -> "2".equals(r.getNivelSaberPro())).count();
+        long nivel3 = resultados.stream().filter(r -> "3".equals(r.getNivelSaberPro())).count();
+        long nivel4 = resultados.stream().filter(r -> "4".equals(r.getNivelSaberPro())).count();
+        model.addAttribute("nivel1", nivel1);
+        model.addAttribute("nivel2", nivel2);
+        model.addAttribute("nivel3", nivel3);
+        model.addAttribute("nivel4", nivel4);
+
         return "coordinador/informes";
     }
 
